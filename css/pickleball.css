@@ -1,0 +1,82 @@
+/* Estilos só do pickleball (o resto vem de comum.css) */
+
+.chamada-bloco {
+  text-align: center;
+}
+
+.chamada {
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--destaque);
+}
+
+.chamada-rotulo {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+  margin-top: 0.25rem;
+}
+
+/* Posições dos jogadores na quadra */
+.quadra {
+  width: 100%;
+  max-width: 22rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.posicao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.posicao.sacando {
+  border-color: var(--destaque);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.posicao-lado {
+  width: 4.8rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.jogador {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.jogador:focus {
+  outline: none;
+  text-decoration: underline;
+}
+
+.bola {
+  color: var(--destaque);
+  visibility: hidden;
+}
+
+.posicao.sacando .bola {
+  visibility: visible;
+}
+
+.btn-rally {
+  font-size: 1.3rem;
+  padding: 1rem 1.8rem;
+}

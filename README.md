@@ -13,6 +13,7 @@ Placares de vários esportes, seguindo as regras oficiais. Feito em HTML, CSS e 
 | `tenis.html` | 0-15-30-40, iguais/vantagem, games, sets, tie-break (e super tie-break opcional), ordem de saque (ITF) |
 | `tenis-de-mesa.html` | Sets de 11, saque a cada 2 pontos (a cada 1 em 10-10), melhor de 3, 5 ou 7 (ITTF) |
 | `badminton.html` | Games de 21 (limite 30), melhor de 3, lado do saque, intervalo aos 11 (BWF) |
+| `pickleball.html` | Side-out (só quem saca pontua), chamada de 3 números nas duplas, 1º/2º sacador, início em 0-0-2, posições e lado do saque, games de 11/15/21, troca de lado no meio do game decisivo (USA Pickleball) |
 | `simples.html` | Contador livre com cronômetro |
 
 Todos têm **Desfazer**, **Trocar lados**, **Novo jogo**, **Tela cheia** e avisos automáticos (fim de set, troca de lado, bônus etc.). O placar fica salvo no navegador.
