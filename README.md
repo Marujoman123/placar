@@ -1,22 +1,41 @@
 # Placar
 
-Marcador de placar simples em HTML, CSS e JavaScript puro, sem dependências e sem build.
+Placares de vários esportes, seguindo as regras oficiais. Feito em HTML, CSS e JavaScript puro, sem dependências e sem build. Roda direto no GitHub Pages.
 
-## Funções
+## Esportes
 
-- Pontos para dois times (botões **+** / **−**, ou toque no número para somar)
-- Nomes dos times editáveis
-- Cronômetro com iniciar, pausar e zerar
-- Trocar lados, zerar placar, tela cheia
-- O placar fica salvo no navegador (continua igual depois de recarregar a página)
-
-### Atalhos de teclado
-
-| Tecla | Ação |
+| Página | Regras implementadas |
 |---|---|
-| Q / A | +1 / −1 Time A |
-| P / L | +1 / −1 Time B |
-| Espaço | Iniciar/pausar cronômetro |
+| `futebol.html` | 2×45 min com acréscimos, prorrogação 2×15, pênaltis, cartões amarelos e vermelhos (IFAB) |
+| `futsal.html` | 2×20 min regressivos, faltas acumuladas (tiro livre direto a partir da 6ª), tempo técnico, prorrogação 2×5 (FIFA) |
+| `basquete.html` | 4×10 min, +1/+2/+3, faltas coletivas com bônus, pedidos de tempo, prorrogação de 5 min, posse alternada (FIBA) |
+| `volei.html` | Sets de 25, tie-break de 15, 2 de vantagem, saque, 2 tempos por set, melhor de 3 ou 5 (FIVB) |
+| `tenis.html` | 0-15-30-40, iguais/vantagem, games, sets, tie-break (e super tie-break opcional), ordem de saque (ITF) |
+| `tenis-de-mesa.html` | Sets de 11, saque a cada 2 pontos (a cada 1 em 10-10), melhor de 3, 5 ou 7 (ITTF) |
+| `badminton.html` | Games de 21 (limite 30), melhor de 3, lado do saque, intervalo aos 11 (BWF) |
+| `simples.html` | Contador livre com cronômetro |
+
+Todos têm **Desfazer**, **Trocar lados**, **Novo jogo**, **Tela cheia** e avisos automáticos (fim de set, troca de lado, bônus etc.). O placar fica salvo no navegador.
+
+## Estrutura
+
+```
+index.html            Menu de esportes
+<esporte>.html        Tela de cada esporte
+js/<esporte>.js       Regras de cada esporte (um arquivo por esporte)
+js/comum.js           Funções compartilhadas: salvar, desfazer, cronômetro, avisos
+css/comum.css         Visual compartilhado
+```
+
+Cada esporte é independente: mexer em `js/volei.js` não afeta os outros. As regras ficam descritas no comentário do topo de cada arquivo, e os números (pontos por set, minutos etc.) ficam em constantes no começo.
+
+### Adicionar um esporte
+
+1. Copie o par mais parecido (ex.: `volei.html` + `js/volei.js`).
+2. Troque `CHAVE`, as constantes e as regras na função `ponto`.
+3. Adicione um card em `index.html`.
+
+No HTML, `data-acao="x"` chama a função `x` ao clicar, e `data-campo="y"` mostra `estado.times.<a|b>.y`.
 
 ## Rodar localmente
 
@@ -25,10 +44,6 @@ Abra o `index.html` no navegador.
 ## Publicar no GitHub Pages
 
 ```bash
-git init
-git add .
-git commit -m "feat: placar inicial"
-git branch -M main
 git remote add origin https://github.com/SEU-USUARIO/placar.git
 git push -u origin main
 ```

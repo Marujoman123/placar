@@ -4,46 +4,57 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Placar</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/comum.css">
 </head>
 <body>
   <header>
-    <h1>Placar</h1>
-    <div class="cronometro">
-      <span id="tempo">00:00</span>
-      <button id="btnCronometro" class="btn-pequeno">Iniciar</button>
-      <button id="btnZerarTempo" class="btn-pequeno">Zerar</button>
+    <div>
+      <h1>Placar</h1>
+      <p class="subtitulo">Escolha o esporte</p>
     </div>
   </header>
 
-  <main id="placar">
-    <section class="time" data-time="a">
-      <input class="nome" id="nomeA" value="Time A" maxlength="20" aria-label="Nome do time A">
-      <div class="pontos" id="pontosA">0</div>
-      <div class="botoes">
-        <button class="btn-menos" data-time="a" aria-label="Tirar ponto do time A">−</button>
-        <button class="btn-mais" data-time="a" aria-label="Somar ponto ao time A">+</button>
-      </div>
-    </section>
-
-    <div class="divisor">×</div>
-
-    <section class="time" data-time="b">
-      <input class="nome" id="nomeB" value="Time B" maxlength="20" aria-label="Nome do time B">
-      <div class="pontos" id="pontosB">0</div>
-      <div class="botoes">
-        <button class="btn-menos" data-time="b" aria-label="Tirar ponto do time B">−</button>
-        <button class="btn-mais" data-time="b" aria-label="Somar ponto ao time B">+</button>
-      </div>
-    </section>
+  <main class="menu">
+    <a class="card-esporte" href="futebol.html">
+      <span class="icone">⚽</span>
+      <h2>Futebol</h2>
+      <p>2 tempos de 45 min com acréscimos, prorrogação, pênaltis e cartões.</p>
+    </a>
+    <a class="card-esporte" href="futsal.html">
+      <span class="icone">🥅</span>
+      <h2>Futsal</h2>
+      <p>2 tempos de 20 min cronometrados, faltas acumuladas e tempo técnico.</p>
+    </a>
+    <a class="card-esporte" href="basquete.html">
+      <span class="icone">🏀</span>
+      <h2>Basquete</h2>
+      <p>4 quartos de 10 min (FIBA), cestas de 1, 2 e 3, faltas coletivas e pedidos de tempo.</p>
+    </a>
+    <a class="card-esporte" href="volei.html">
+      <span class="icone">🏐</span>
+      <h2>Vôlei</h2>
+      <p>Sets de 25 pontos, tie-break de 15, saque e pedidos de tempo.</p>
+    </a>
+    <a class="card-esporte" href="tenis.html">
+      <span class="icone">🎾</span>
+      <h2>Tênis</h2>
+      <p>15-30-40, vantagem, games, sets e tie-break, com troca de saque.</p>
+    </a>
+    <a class="card-esporte" href="tenis-de-mesa.html">
+      <span class="icone">🏓</span>
+      <h2>Tênis de mesa</h2>
+      <p>Sets de 11 pontos, saque a cada 2 pontos, melhor de 3, 5 ou 7.</p>
+    </a>
+    <a class="card-esporte" href="badminton.html">
+      <span class="icone">🏸</span>
+      <h2>Badminton</h2>
+      <p>Games de 21 pontos (limite 30), melhor de 3, lado do saque.</p>
+    </a>
+    <a class="card-esporte" href="simples.html">
+      <span class="icone">🔢</span>
+      <h2>Placar simples</h2>
+      <p>Contador livre de pontos com cronômetro, para qualquer jogo.</p>
+    </a>
   </main>
-
-  <footer>
-    <button id="btnTrocar">Trocar lados</button>
-    <button id="btnZerar">Zerar placar</button>
-    <button id="btnTelaCheia">Tela cheia</button>
-  </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>

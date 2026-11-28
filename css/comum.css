@@ -1,0 +1,444 @@
+/* Estilos compartilhados por todos os placares */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --cor-a: #1e4fd8;
+  --cor-b: #d8341e;
+  --destaque: #ffd43b;
+  --fundo: #111;
+  --cinza: #2a2a2a;
+  --borda: #444;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fundo);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.voltar {
+  color: #bbb;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.voltar:hover {
+  color: #fff;
+}
+
+.cronometro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.periodo {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+#tempo {
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.25rem;
+}
+
+.acrescimo {
+  color: var(--destaque);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.acrescimo:empty {
+  display: none;
+}
+
+/* ---------- Status e parciais ---------- */
+
+.status {
+  text-align: center;
+  min-height: 1.5rem;
+  padding: 0 1.5rem 0.5rem;
+  color: #ddd;
+  font-weight: 600;
+}
+
+.parciais {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0 1.5rem 0.75rem;
+}
+
+.parciais:empty {
+  display: none;
+}
+
+.parcial {
+  background: var(--cinza);
+  border: 1px solid var(--borda);
+  border-radius: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Placar (duas equipes) ---------- */
+
+main.placar {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 0 1.5rem;
+}
+
+.time {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  border-radius: 1rem;
+  padding: 1.5rem 1rem;
+}
+
+.time[data-time="a"] { background: var(--cor-a); }
+.time[data-time="b"] { background: var(--cor-b); }
+
+.nome {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0.25rem;
+}
+
+.nome:focus {
+  outline: none;
+  border-bottom-color: #fff;
+}
+
+.pontos {
+  font-size: clamp(5rem, 18vw, 14rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pontos[data-acao],
+#pontosA,
+#pontosB {
+  cursor: pointer;
+}
+
+.pontos.pulsar {
+  animation: pulsar 0.25s ease-out;
+}
+
+@keyframes pulsar {
+  50% { transform: scale(1.12); }
+}
+
+.stats {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  min-width: 5rem;
+}
+
+.stat-valor {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-rotulo {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+
+.stat.alerta {
+  background: var(--destaque);
+  color: #111;
+}
+
+/* Indicador de saque / posse */
+.indicador {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  background: none;
+  color: inherit;
+  opacity: 0.45;
+  cursor: pointer;
+}
+
+.indicador.ativo {
+  opacity: 1;
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #111;
+}
+
+/* ---------- Botões ---------- */
+
+.botoes {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-mais,
+.btn-menos {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  border: none;
+  font-size: 2.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+}
+
+.btn-menos {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+
+.btn-texto {
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1.2rem;
+  min-width: 3.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+}
+
+.btn-texto.escuro {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+
+.btn-amarelo {
+  background: var(--destaque);
+  color: #111;
+}
+
+.btn-vermelho {
+  background: #8b0000;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.divisor {
+  align-self: center;
+  font-size: 2.5rem;
+  opacity: 0.5;
+}
+
+/* ---------- Rodapé ---------- */
+
+footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  flex-wrap: wrap;
+}
+
+footer button,
+.btn-pequeno,
+.config select {
+  background: var(--cinza);
+  color: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.btn-pequeno {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+footer button:hover:not(:disabled),
+.btn-pequeno:hover:not(:disabled) {
+  background: #383838;
+}
+
+.config {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #ccc;
+  font-size: 0.95rem;
+}
+
+.config select {
+  padding: 0.55rem;
+}
+
+/* ---------- Aviso (mensagem temporária) ---------- */
+
+.aviso {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translate(-50%, -200%);
+  background: var(--destaque);
+  color: #111;
+  font-weight: 700;
+  padding: 0.8rem 1.4rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.25s;
+  z-index: 10;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.aviso.visivel {
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Menu de esportes ---------- */
+
+.subtitulo {
+  opacity: 0.7;
+}
+
+main.menu {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+  align-content: start;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 2rem;
+}
+
+.card-esporte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #1c1c1c;
+  border: 1px solid #333;
+  color: #fff;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.card-esporte:hover {
+  border-color: var(--destaque);
+  transform: translateY(-2px);
+}
+
+.card-esporte .icone {
+  font-size: 2.5rem;
+}
+
+.card-esporte h2 {
+  font-size: 1.3rem;
+}
+
+.card-esporte p {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  line-height: 1.4;
+}
+
+/* ---------- Celular em pé: equipes empilhadas ---------- */
+
+@media (max-width: 600px) and (orientation: portrait) {
+  main.placar {
+    flex-direction: column;
+  }
+
+  .divisor {
+    display: none;
+  }
+
+  .pontos {
+    font-size: 6rem;
+  }
+
+  .nome {
+    font-size: 1.4rem;
+  }
+}

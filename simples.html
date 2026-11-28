@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar · Simples</title>
+  <link rel="stylesheet" href="css/comum.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="voltar">← Esportes</a>
+    <h1>Placar simples</h1>
+    <div class="cronometro">
+      <span id="tempo">00:00</span>
+      <button id="btnCronometro" class="btn-pequeno">Iniciar</button>
+      <button id="btnZerarTempo" class="btn-pequeno">Zerar</button>
+    </div>
+  </header>
+
+  <main class="placar">
+    <section class="time" data-time="a">
+      <input class="nome" id="nomeA" value="Time A" maxlength="20" aria-label="Nome do time A">
+      <div class="pontos" id="pontosA">0</div>
+      <div class="botoes">
+        <button class="btn-menos" data-time="a" aria-label="Tirar ponto do time A">−</button>
+        <button class="btn-mais" data-time="a" aria-label="Somar ponto ao time A">+</button>
+      </div>
+    </section>
+
+    <div class="divisor">×</div>
+
+    <section class="time" data-time="b">
+      <input class="nome" id="nomeB" value="Time B" maxlength="20" aria-label="Nome do time B">
+      <div class="pontos" id="pontosB">0</div>
+      <div class="botoes">
+        <button class="btn-menos" data-time="b" aria-label="Tirar ponto do time B">−</button>
+        <button class="btn-mais" data-time="b" aria-label="Somar ponto ao time B">+</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button id="btnTrocar">Trocar lados</button>
+    <button id="btnZerar">Zerar placar</button>
+    <button id="btnTelaCheia">Tela cheia</button>
+  </footer>
+
+  <script src="js/simples.js"></script>
+</body>
+</html>

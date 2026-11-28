@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar · Futsal</title>
+  <link rel="stylesheet" href="css/comum.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="voltar">← Esportes</a>
+    <h1>🥅 Futsal</h1>
+    <div class="cronometro">
+      <span class="periodo" id="periodo"></span>
+      <span id="tempo">20:00</span>
+      <button class="btn-pequeno" id="btnCronometro" data-acao="cronometro">Iniciar</button>
+      <button class="btn-pequeno" id="btnProximo" data-acao="proximo"></button>
+    </div>
+  </header>
+
+  <div class="status" id="status"></div>
+
+  <main class="placar">
+    <section class="time" data-time="a">
+      <input class="nome" maxlength="20" aria-label="Nome da equipe A">
+      <div class="pontos" data-campo="gols" data-acao="gol" title="Toque para marcar gol">0</div>
+      <div class="stats">
+        <div class="stat stat-penaltis oculto"><span class="stat-valor" data-campo="penaltis">0</span><span class="stat-rotulo">Pênaltis</span></div>
+        <div class="stat stat-faltas"><span class="stat-valor" data-campo="faltas">0</span><span class="stat-rotulo">Faltas</span></div>
+      </div>
+      <div class="botoes">
+        <button class="btn-menos" data-acao="tirarGol" aria-label="Tirar gol">−</button>
+        <button class="btn-mais" data-acao="gol" aria-label="Marcar gol">+</button>
+      </div>
+      <div class="botoes">
+        <button class="btn-texto escuro" data-acao="falta">Falta</button>
+        <button class="btn-texto" data-acao="tempoTecnico">Tempo técnico</button>
+      </div>
+    </section>
+
+    <div class="divisor">×</div>
+
+    <section class="time" data-time="b">
+      <input class="nome" maxlength="20" aria-label="Nome da equipe B">
+      <div class="pontos" data-campo="gols" data-acao="gol" title="Toque para marcar gol">0</div>
+      <div class="stats">
+        <div class="stat stat-penaltis oculto"><span class="stat-valor" data-campo="penaltis">0</span><span class="stat-rotulo">Pênaltis</span></div>
+        <div class="stat stat-faltas"><span class="stat-valor" data-campo="faltas">0</span><span class="stat-rotulo">Faltas</span></div>
+      </div>
+      <div class="botoes">
+        <button class="btn-menos" data-acao="tirarGol" aria-label="Tirar gol">−</button>
+        <button class="btn-mais" data-acao="gol" aria-label="Marcar gol">+</button>
+      </div>
+      <div class="botoes">
+        <button class="btn-texto escuro" data-acao="falta">Falta</button>
+        <button class="btn-texto" data-acao="tempoTecnico">Tempo técnico</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button data-acao="desfazer">Desfazer</button>
+    <button data-acao="encerrar">Encerrar jogo</button>
+    <button data-acao="trocar">Trocar lados</button>
+    <button data-acao="novo">Novo jogo</button>
+    <button data-acao="telaCheia">Tela cheia</button>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/futsal.js"></script>
+</body>
+</html>
