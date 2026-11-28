@@ -40,6 +40,7 @@ function render() {
   el.nomeA.value = estado.nomeA;
   el.nomeB.value = estado.nomeB;
   el.tempo.textContent = formatarTempo(estado.segundos);
+  Placar.aplicarCores(estado.cores || {});
 }
 
 function pulsar(elemento) {
@@ -58,6 +59,7 @@ function alterarPontos(time, delta) {
 function trocarLados() {
   [estado.a, estado.b] = [estado.b, estado.a];
   [estado.nomeA, estado.nomeB] = [estado.nomeB, estado.nomeA];
+  if (estado.cores) estado.cores = { a: estado.cores.b, b: estado.cores.a };
   salvarEstado();
   render();
 }
@@ -100,6 +102,8 @@ function alternarTelaCheia() {
 }
 
 function initEventListeners() {
+  Placar.ligarCores(estado, () => { salvarEstado(); render(); });
+
   document.querySelectorAll('.btn-mais').forEach(btn =>
     btn.addEventListener('click', () => alterarPontos(btn.dataset.time, +1))
   );

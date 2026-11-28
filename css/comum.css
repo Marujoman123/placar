@@ -135,17 +135,35 @@ main.placar {
   gap: 0.9rem;
   border-radius: 1rem;
   padding: 1.5rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.time[data-time="a"] { background: var(--cor-a); }
-.time[data-time="b"] { background: var(--cor-b); }
+/* Cores de cada equipe: definidas por Placar.aplicarCores (js/comum.js) */
+.time[data-time="a"] {
+  background: var(--cor-a);
+  color: var(--texto-a, #fff);
+  --realce: var(--realce-a, var(--destaque));
+  --realce-texto: var(--realce-texto-a, #111);
+  --botao: var(--botao-a, rgba(255, 255, 255, 0.9));
+  --botao-texto: var(--botao-texto-a, #111);
+}
+
+.time[data-time="b"] {
+  background: var(--cor-b);
+  color: var(--texto-b, #fff);
+  --realce: var(--realce-b, var(--destaque));
+  --realce-texto: var(--realce-texto-b, #111);
+  --botao: var(--botao-b, rgba(255, 255, 255, 0.9));
+  --botao-texto: var(--botao-texto-b, #111);
+}
 
 .nome {
   width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
-  color: #fff;
+  border-bottom: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
   font-size: 1.8rem;
   font-weight: 600;
   text-align: center;
@@ -154,7 +172,7 @@ main.placar {
 
 .nome:focus {
   outline: none;
-  border-bottom-color: #fff;
+  border-bottom-color: currentColor;
 }
 
 .pontos {
@@ -209,8 +227,8 @@ main.placar {
 }
 
 .stat.alerta {
-  background: var(--destaque);
-  color: #111;
+  background: var(--realce, var(--destaque));
+  color: var(--realce-texto, #111);
 }
 
 /* Indicador de saque / posse */
@@ -221,7 +239,7 @@ main.placar {
   letter-spacing: 0.08em;
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
-  border: 1px dashed rgba(255, 255, 255, 0.5);
+  border: 1px dashed currentColor;
   background: none;
   color: inherit;
   opacity: 0.45;
@@ -230,9 +248,9 @@ main.placar {
 
 .indicador.ativo {
   opacity: 1;
-  background: var(--destaque);
-  border-color: var(--destaque);
-  color: #111;
+  background: var(--realce);
+  border-color: var(--realce);
+  color: var(--realce-texto);
 }
 
 /* ---------- Botões ---------- */
@@ -262,8 +280,8 @@ button:disabled {
   font-size: 2.5rem;
   font-weight: 700;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.9);
-  color: #111;
+  background: var(--botao, rgba(255, 255, 255, 0.9));
+  color: var(--botao-texto, #111);
 }
 
 .btn-menos {
@@ -279,8 +297,8 @@ button:disabled {
   font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.9);
-  color: #111;
+  background: var(--botao, rgba(255, 255, 255, 0.9));
+  color: var(--botao-texto, #111);
 }
 
 .btn-texto.escuro {
@@ -371,6 +389,90 @@ footer button:hover:not(:disabled),
 
 .aviso.visivel {
   transform: translate(-50%, 0);
+}
+
+/* ---------- Painel de cores ---------- */
+
+.painel-cores {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 1rem;
+  background: #1c1c1c;
+  color: #fff;
+  width: min(30rem, 92vw);
+}
+
+.painel-cores::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.painel-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.painel-conteudo h2 {
+  font-size: 1.2rem;
+}
+
+.rotulo-cor {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.amostras {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+}
+
+.amostra {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+.amostra.selecionada {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.outra-cor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+.outra-cor input {
+  width: 3rem;
+  height: 2rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.painel-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.painel-botoes button {
+  background: var(--cinza);
+  color: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
 }
 
 /* ---------- Menu de esportes ---------- */

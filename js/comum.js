@@ -33,14 +33,16 @@ const Placar = {
     localStorage.setItem(chave, JSON.stringify(estado));
   },
 
-  // Volta ao estado inicial mantendo nomes das equipes e configurações
+  // Volta ao estado inicial mantendo nomes, cores das equipes e configurações
   reiniciar(estado, padrao) {
-    const nomes = { a: estado.times.a.nome, b: estado.times.b.nome };
+    const anteriores = { a: estado.times.a, b: estado.times.b };
     const config = estado.config;
     for (const k of Object.keys(estado)) delete estado[k];
     Object.assign(estado, structuredClone(padrao));
-    estado.times.a.nome = nomes.a;
-    estado.times.b.nome = nomes.b;
+    for (const t of ['a', 'b']) {
+      estado.times[t].nome = anteriores[t].nome;
+      if (anteriores[t].cor) estado.times[t].cor = anteriores[t].cor;
+    }
     if (config) estado.config = config;
   },
 
@@ -66,9 +68,19 @@ const Placar = {
       },
       desfazer(estado) {
         if (!pilha.length) return false;
+        // Cores não fazem parte do jogo: desfazer não deve voltar a cor escolhida
+        const coresAtuais = estado.times
+          ? Object.values(estado.times).map(time => ({ nome: time.nome, cor: time.cor }))
+          : null;
         const anterior = JSON.parse(pilha.pop());
         for (const k of Object.keys(estado)) delete estado[k];
         Object.assign(estado, anterior);
+        if (coresAtuais && estado.times) {
+          Object.values(estado.times).forEach((time, i) => {
+            const mesmoNome = coresAtuais.find(c => c.nome === time.nome);
+            time.cor = (mesmoNome || coresAtuais[i]).cor;
+          });
+        }
         return true;
       },
       limpar() {
@@ -122,6 +134,7 @@ const Placar = {
   // ---------- Tela ----------
 
   preencherTimes(times) {
+    Placar.aplicarCores({ a: times.a.cor, b: times.b.cor });
     for (const t of ['a', 'b']) {
       const sec = Placar.secao(t);
       sec.querySelectorAll('[data-campo]').forEach(el => {
@@ -186,6 +199,163 @@ const Placar = {
   telaCheia() {
     if (document.fullscreenElement) document.exitFullscreen();
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  },
+
+  // ---------- Cores das equipes ----------
+  // A cor fica em estado.times[x].cor (acompanha a equipe ao trocar de lado).
+  // No placar simples, que não usa estado.times, fica em estado.cores.
+
+  CORES: [
+    ['Azul', '#1e4fd8'], ['Vermelho', '#d8341e'], ['Verde', '#1f9d55'], ['Amarelo', '#f5c518'],
+    ['Laranja', '#f2711c'], ['Roxo', '#7b3fe4'], ['Rosa', '#e0338a'], ['Ciano', '#0fa3b1'],
+    ['Vinho', '#7a1f3d'], ['Cinza', '#5f6b76'], ['Preto', '#1b1b1b'], ['Branco', '#f1f1f1'],
+  ],
+
+  coresPadrao: { a: '#1e4fd8', b: '#d8341e' },
+
+  corDe(estado, t) {
+    const cor = estado.times ? estado.times[t].cor : (estado.cores || {})[t];
+    return (cor || Placar.coresPadrao[t]).toLowerCase();
+  },
+
+  definirCor(estado, t, cor) {
+    if (estado.times) estado.times[t].cor = cor;
+    else estado.cores = { ...estado.cores, [t]: cor };
+  },
+
+  nomeDe(estado, t) {
+    if (estado.times) return estado.times[t].nome;
+    return estado['nome' + t.toUpperCase()] || `Equipe ${t.toUpperCase()}`;
+  },
+
+  // Luminância relativa (WCAG): decide se o texto sobre a cor deve ser claro ou escuro
+  luminancia(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const canal = v => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * canal((n >> 16) & 255) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
+  },
+
+  // Aplica as cores nas variáveis CSS (--cor-a, --texto-a, --realce-a ...)
+  aplicarCores(cores) {
+    const raiz = document.documentElement.style;
+    for (const t of ['a', 'b']) {
+      const cor = cores[t] || Placar.coresPadrao[t];
+      const clara = Placar.luminancia(cor) > 0.2;
+      raiz.setProperty(`--cor-${t}`, cor);
+      raiz.setProperty(`--texto-${t}`, clara ? '#111' : '#fff');
+      raiz.setProperty(`--realce-${t}`, clara ? '#111' : '#ffd43b');
+      raiz.setProperty(`--realce-texto-${t}`, clara ? '#fff' : '#111');
+      raiz.setProperty(`--botao-${t}`, clara ? 'rgba(0, 0, 0, 0.85)' : 'rgba(255, 255, 255, 0.9)');
+      raiz.setProperty(`--botao-texto-${t}`, clara ? '#fff' : '#111');
+    }
+  },
+
+  // Coloca o botão "Cores" no rodapé (antes de "Tela cheia")
+  ligarCores(estado, aoMudar) {
+    const rodape = document.querySelector('footer');
+    if (!rodape) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '🎨 Cores';
+    btn.addEventListener('click', () => Placar.abrirPainelCores(estado, aoMudar));
+    rodape.insertBefore(btn, rodape.querySelector('[data-acao="telaCheia"], #btnTelaCheia'));
+  },
+
+  abrirPainelCores(estado, aoMudar) {
+    document.getElementById('painelCores')?.remove();
+
+    const criar = (tag, classe, texto) => {
+      const el = document.createElement(tag);
+      if (classe) el.className = classe;
+      if (texto) el.textContent = texto;
+      return el;
+    };
+
+    const painel = criar('dialog', 'painel-cores');
+    painel.id = 'painelCores';
+    const conteudo = criar('div', 'painel-conteudo');
+    painel.appendChild(conteudo);
+    conteudo.appendChild(criar('h2', null, 'Cores das equipes'));
+
+    const marcar = () => {
+      painel.querySelectorAll('.bloco-cor').forEach(bloco => {
+        const atual = Placar.corDe(estado, bloco.dataset.time);
+        bloco.querySelector('.rotulo-cor').textContent = Placar.nomeDe(estado, bloco.dataset.time);
+        bloco.querySelectorAll('.amostra').forEach(a => a.classList.toggle('selecionada', a.dataset.cor === atual));
+        bloco.querySelector('input[type="color"]').value = atual;
+      });
+    };
+
+    const escolher = (t, cor) => {
+      Placar.definirCor(estado, t, cor.toLowerCase());
+      aoMudar();
+      marcar();
+      if (Placar.corDe(estado, 'a') === Placar.corDe(estado, 'b')) {
+        Placar.aviso('As duas equipes estão com a mesma cor.');
+      }
+    };
+
+    for (const t of ['a', 'b']) {
+      const bloco = criar('div', 'bloco-cor');
+      bloco.dataset.time = t;
+      bloco.appendChild(criar('div', 'rotulo-cor'));
+
+      const amostras = criar('div', 'amostras');
+      for (const [nome, hex] of Placar.CORES) {
+        const amostra = criar('button', 'amostra');
+        amostra.type = 'button';
+        amostra.dataset.cor = hex;
+        amostra.title = nome;
+        amostra.setAttribute('aria-label', nome);
+        amostra.style.background = hex;
+        amostra.addEventListener('click', () => escolher(t, hex));
+        amostras.appendChild(amostra);
+      }
+      bloco.appendChild(amostras);
+
+      const outra = criar('label', 'outra-cor', 'Outra cor: ');
+      const seletor = document.createElement('input');
+      seletor.type = 'color';
+      seletor.addEventListener('input', () => escolher(t, seletor.value));
+      outra.appendChild(seletor);
+      bloco.appendChild(outra);
+
+      conteudo.appendChild(bloco);
+    }
+
+    const botoes = criar('div', 'painel-botoes');
+    const botao = (texto, fn) => {
+      const b = criar('button', null, texto);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      botoes.appendChild(b);
+    };
+    botao('⇄ Inverter', () => {
+      const [a, b] = [Placar.corDe(estado, 'a'), Placar.corDe(estado, 'b')];
+      Placar.definirCor(estado, 'a', b);
+      Placar.definirCor(estado, 'b', a);
+      aoMudar();
+      marcar();
+    });
+    botao('Padrão', () => {
+      Placar.definirCor(estado, 'a', Placar.coresPadrao.a);
+      Placar.definirCor(estado, 'b', Placar.coresPadrao.b);
+      aoMudar();
+      marcar();
+    });
+    botao('Fechar', () => painel.close());
+    conteudo.appendChild(botoes);
+
+    // Clicar fora do painel fecha
+    painel.addEventListener('click', e => { if (e.target === painel) painel.close(); });
+    painel.addEventListener('close', () => painel.remove());
+
+    document.body.appendChild(painel);
+    marcar();
+    painel.showModal();
   },
 
   // ---------- Eventos ----------

@@ -41,7 +41,7 @@
 }
 
 .posicao.sacando {
-  border-color: var(--destaque);
+  border-color: var(--realce);
   background: rgba(0, 0, 0, 0.35);
 }
 
@@ -58,7 +58,7 @@
   min-width: 0;
   background: transparent;
   border: none;
-  color: #fff;
+  color: inherit;
   font-size: 1.1rem;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .bola {
-  color: var(--destaque);
+  color: var(--realce);
   visibility: hidden;
 }
 

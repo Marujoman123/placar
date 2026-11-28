@@ -289,6 +289,7 @@ function ligarJogadores() {
 
 document.addEventListener('DOMContentLoaded', () => {
   Placar.ligarNomes(estado, () => Placar.salvar(CHAVE, estado));
+  Placar.ligarCores(estado, atualizar);
   ligarJogadores();
   Placar.ligarConfig(estado, { emAndamento, reiniciar });
   Placar.ligarAcoes({
