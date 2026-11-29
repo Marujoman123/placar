@@ -768,3 +768,18 @@ body.compacto.sem-relogio .status {
     font-size: 1.4rem;
   }
 }
+
+/* Ícones em imagem (traço preto, invertido para o fundo escuro) */
+.card-esporte .icone-img {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0.4rem 0;
+  filter: invert(1);
+}
+
+.icone-titulo {
+  height: 1em;
+  width: 1em;
+  vertical-align: -0.12em;
+  filter: invert(1);
+}
