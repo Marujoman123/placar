@@ -1,0 +1,336 @@
+/* Relógio de xadrez e damas: tela inteira dividida em dois botões.
+   Celular em pé: um em cima do outro (o de cima de cabeça para baixo, para o adversário).
+   Celular deitado / computador: lado a lado. */
+
+.pagina-relogio {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  background: #000;
+}
+
+/* Os links (compartilhar / estrela) ficam dentro do painel de ajustes */
+.pagina-relogio > .links-projeto {
+  display: none;
+}
+
+.relogio {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---------- Os dois lados (botões gigantes) ---------- */
+
+.lado {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.4rem;
+  border: none;
+  border-radius: 1.25rem;
+  background: #262626;
+  color: #8a8a8a;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.lado:active {
+  filter: brightness(1.15);
+}
+
+.lado:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+#lado1 .lado-conteudo {
+  transform: rotate(180deg);
+}
+
+.lado-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.tempo {
+  font-size: min(24vw, 17vh);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.info-lado {
+  display: flex;
+  gap: 1rem;
+  font-size: clamp(0.85rem, 3.6vw, 1.1rem);
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.extra {
+  min-height: 1.3em;
+  font-size: clamp(0.85rem, 3.6vw, 1.1rem);
+  font-weight: 700;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+/* Vez do jogador */
+.lado.ativo {
+  background: #f2f2ec;
+  color: #111;
+}
+
+.lado.ativo.pausado {
+  background: #8f8f88;
+}
+
+.lado.ativo.pouco-tempo {
+  background: #ff5a3c;
+  color: #fff;
+  animation: pouco-tempo 1s ease-in-out infinite;
+}
+
+@keyframes pouco-tempo {
+  50% { background: #c9301a; }
+}
+
+.lado.pouco-tempo:not(.ativo) .tempo {
+  color: #ff7a60;
+}
+
+/* Fim por tempo */
+.lado.esgotado {
+  background: #b3261e;
+  color: #fff;
+}
+
+.lado.venceu {
+  background: #1f6f3f;
+  color: #fff;
+}
+
+/* ---------- Barra de controles no meio ---------- */
+
+.barra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  height: 3.5rem;
+}
+
+.btn-barra {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #1c1c1c;
+  color: #ddd;
+  font-size: 1.35rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-barra:hover {
+  background: #333;
+}
+
+.btn-barra:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#btnPausa {
+  background: #333;
+  color: #fff;
+}
+
+.ritmo {
+  min-width: 3.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #aaa;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Durante o jogo, os botões secundários ficam discretos para não serem apertados sem querer */
+.jogo-rodando .barra a.btn-barra,
+.jogo-rodando #btnReiniciar,
+.jogo-rodando #btnAjustes {
+  opacity: 0.35;
+}
+
+/* ---------- Deitado / tela larga: lado a lado ---------- */
+
+@media (orientation: landscape) {
+  .relogio {
+    flex-direction: row;
+  }
+
+  #lado0 {
+    order: 3;
+  }
+
+  .barra {
+    order: 2;
+    flex-direction: column;
+    width: 4rem;
+    height: auto;
+    padding: 0.5rem 0;
+  }
+
+  #lado1 {
+    order: 1;
+  }
+
+  /* Deitado, os dois jogadores olham do mesmo jeito: nada de cabeça para baixo */
+  #lado1 .lado-conteudo {
+    transform: none;
+  }
+
+  .tempo {
+    font-size: min(13vw, 30vh);
+  }
+
+  .ritmo {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- Painel de ajustes ---------- */
+
+.painel-relogio {
+  width: min(34rem, 94vw);
+  max-height: 92dvh;
+}
+
+.painel-relogio h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.grupo-preset {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  color: #bbb;
+  margin-top: 0.3rem;
+}
+
+.preset {
+  padding: 0.6rem 0.3rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  background: var(--cinza);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preset.selecionado {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #111;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.campos input,
+.campos select {
+  background: #111;
+  color: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.so-diferente {
+  display: none !important;
+}
+
+.painel-relogio.diferentes .so-diferente {
+  display: flex !important;
+}
+
+.dica-modo {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.painel-botoes .principal {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #111;
+  font-weight: 700;
+}
+
+.links-no-painel .links-projeto {
+  padding: 0;
+}
+
+.painel-relogio {
+  overflow: auto;
+}
+
+.painel-relogio .campo-check {
+  display: flex;
+  font-size: 0.9rem;
+}
+
+.lado.esgotado .tempo,
+.lado.venceu .tempo {
+  color: #fff;
+}

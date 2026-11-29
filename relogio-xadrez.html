@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Placar · Relógio de xadrez e damas</title>
+  <link rel="stylesheet" href="css/comum.css">
+  <link rel="stylesheet" href="css/relogio.css">
+</head>
+<body class="pagina-relogio">
+  <main class="relogio" id="relogio">
+    <!-- Jogador de cima (fica de cabeça para baixo no celular, de frente para o adversário) -->
+    <button class="lado" id="lado1" data-jogador="1" aria-label="Relógio do jogador de cima">
+      <span class="lado-conteudo">
+        <span class="tempo" id="tempo1">05:00</span>
+        <span class="info-lado">
+          <span class="rotulo-lado" id="rotulo1">Jogador 2</span>
+          <span class="lances" id="lances1">Lances: 0</span>
+        </span>
+        <span class="extra" id="extra1"></span>
+      </span>
+    </button>
+
+    <nav class="barra" aria-label="Controles do relógio">
+      <a href="index.html" class="btn-barra" title="Voltar para os esportes" aria-label="Voltar">←</a>
+      <button type="button" class="btn-barra" id="btnPausa" title="Pausar / continuar" aria-label="Pausar">⏸</button>
+      <button type="button" class="btn-barra" id="btnReiniciar" title="Reiniciar" aria-label="Reiniciar">↺</button>
+      <span class="ritmo" id="ritmo">5+3</span>
+      <button type="button" class="btn-barra" id="btnSom" title="Som" aria-label="Som">🔊</button>
+      <button type="button" class="btn-barra" id="btnAjustes" title="Ajustes do tempo" aria-label="Ajustes">⚙</button>
+      <button type="button" class="btn-barra" id="btnTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+    </nav>
+
+    <!-- Jogador de baixo -->
+    <button class="lado" id="lado0" data-jogador="0" aria-label="Relógio do jogador de baixo">
+      <span class="lado-conteudo">
+        <span class="tempo" id="tempo0">05:00</span>
+        <span class="info-lado">
+          <span class="rotulo-lado" id="rotulo0">Jogador 1</span>
+          <span class="lances" id="lances0">Lances: 0</span>
+        </span>
+        <span class="extra" id="extra0"></span>
+      </span>
+    </button>
+  </main>
+
+  <dialog class="painel-cores painel-relogio" id="painelAjustes">
+    <form class="painel-conteudo" method="dialog" id="formAjustes">
+      <h2>♟️ Relógio de xadrez e damas</h2>
+
+      <section>
+        <h3>Ritmo</h3>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section class="personalizado">
+        <h3>Personalizado</h3>
+        <div class="campos">
+          <label>Minutos <input type="number" id="cfgMin0" min="0" max="600" step="1" inputmode="numeric"></label>
+          <label class="so-diferente">Minutos (jogador 2) <input type="number" id="cfgMin1" min="0" max="600" step="1" inputmode="numeric"></label>
+          <label>Segundos por lance <input type="number" id="cfgInc" min="0" max="600" step="1" inputmode="numeric"></label>
+          <label>Tipo
+            <select id="cfgModo">
+              <option value="incremento">Incremento (Fischer)</option>
+              <option value="bronstein">Bronstein</option>
+              <option value="atraso">Atraso simples (delay)</option>
+            </select>
+          </label>
+        </div>
+        <label class="campo-check"><input type="checkbox" id="cfgDiferente"> Tempos diferentes para cada jogador</label>
+        <p class="dica-modo" id="dicaModo"></p>
+      </section>
+
+      <section>
+        <h3>Jogadores</h3>
+        <div class="campos">
+          <label>Embaixo <input type="text" id="cfgNome0" maxlength="20"></label>
+          <label>Em cima <input type="text" id="cfgNome1" maxlength="20"></label>
+        </div>
+        <label class="campo-check"><input type="checkbox" id="cfgVibrar"> Vibrar ao apertar</label>
+      </section>
+
+      <div class="painel-botoes">
+        <button type="button" id="btnCancelar">Cancelar</button>
+        <button type="submit" id="btnAplicar" class="principal">Novo jogo com este ritmo</button>
+      </div>
+      <div class="links-no-painel" id="linksNoPainel"></div>
+    </form>
+  </dialog>
+
+  <script src="js/comum.js"></script>
+  <script src="js/relogio.js"></script>
+</body>
+</html>
