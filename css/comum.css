@@ -488,12 +488,28 @@ footer button:hover:not(:disabled),
   opacity: 0.7;
 }
 
-main.menu {
-  flex: 1;
+/* Página inicial: esportes agrupados (Bola, Raquete, Outros) */
+.grupo-esportes + .grupo-esportes {
+  margin-top: 1.75rem;
+}
+
+.titulo-grupo {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+  margin: 0 0 0.75rem 0.25rem;
+}
+
+.grade-esportes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 1rem;
   align-content: start;
+}
+
+main.menu {
+  flex: 1;
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
