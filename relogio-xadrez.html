@@ -60,18 +60,20 @@
       <section class="personalizado">
         <h3>Personalizado</h3>
         <div class="campos">
-          <label>Minutos <input type="number" id="cfgMin0" min="0" max="600" step="1" inputmode="numeric"></label>
-          <label class="so-diferente">Minutos (jogador 2) <input type="number" id="cfgMin1" min="0" max="600" step="1" inputmode="numeric"></label>
-          <label>Segundos por lance <input type="number" id="cfgInc" min="0" max="600" step="1" inputmode="numeric"></label>
           <label>Tipo
             <select id="cfgModo">
               <option value="incremento">Incremento (Fischer)</option>
               <option value="bronstein">Bronstein</option>
               <option value="atraso">Atraso simples (delay)</option>
+              <option value="porLance">Tempo fixo por lance</option>
             </select>
           </label>
+          <label class="so-total">Minutos <input type="number" id="cfgMin0" min="0" max="600" step="1" inputmode="numeric"></label>
+          <label class="so-diferente">Minutos (jogador 2) <input type="number" id="cfgMin1" min="0" max="600" step="1" inputmode="numeric"></label>
+          <label class="so-total">Acréscimo por lance (s) <input type="number" id="cfgInc" min="0" max="600" step="1" inputmode="numeric"></label>
+          <label class="so-por-lance">Segundos para cada lance <input type="number" id="cfgLance" min="3" max="3600" step="1" inputmode="numeric"></label>
         </div>
-        <label class="campo-check"><input type="checkbox" id="cfgDiferente"> Tempos diferentes para cada jogador</label>
+        <label class="campo-check so-total"><input type="checkbox" id="cfgDiferente"> Tempos diferentes para cada jogador</label>
         <p class="dica-modo" id="dicaModo"></p>
       </section>
 

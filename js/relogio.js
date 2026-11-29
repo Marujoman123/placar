@@ -10,12 +10,16 @@
 // - Incremento (Fischer): soma X segundos depois de cada lance.
 // - Bronstein: devolve o tempo gasto no lance, até no máximo X segundos.
 // - Atraso simples (delay/US): o relógio só começa a descontar depois de X segundos de cada lance.
+// Tempo fixo por lance: cada jogada tem os mesmos X segundos. Ao apertar, o relógio do adversário
+// começa cheio de novo (não acumula sobra). Se o tempo do lance acabar, cai a bandeira.
 //
 // O tempo é calculado por diferença de horário (Date.now), e não contando "ticks",
 // então não atrasa se o celular ficar lento, e continua certo se a página recarregar.
 
 const CHAVE = 'placar-relogio-xadrez';
 const AVISO_POUCO_TEMPO = 20 * 1000; // fica vermelho com menos de 20 s
+const AVISO_POR_LANCE = 5 * 1000;    // no tempo por lance: vermelho nos últimos 5 s
+const BIPES_FINAIS = 3;              // no tempo por lance: bipe nos últimos 3 s
 const DECIMOS_ABAIXO_DE = 10 * 1000; // mostra décimos com menos de 10 s
 
 const PRESETS = [
@@ -32,22 +36,29 @@ const PRESETS = [
   { grupo: 'Clássico', min: 30, inc: 0 },
   { grupo: 'Clássico', min: 30, inc: 20 },
   { grupo: 'Clássico', min: 90, inc: 30 },
+  { grupo: 'Tempo fixo por lance', lance: 10 },
+  { grupo: 'Tempo fixo por lance', lance: 15 },
+  { grupo: 'Tempo fixo por lance', lance: 30 },
+  { grupo: 'Tempo fixo por lance', lance: 60 },
+  { grupo: 'Tempo fixo por lance', lance: 120 },
 ];
 
 const DICAS_MODO = {
   incremento: 'Soma os segundos ao tempo depois de cada lance.',
   bronstein: 'Devolve o tempo gasto no lance, até o limite de segundos.',
   atraso: 'O relógio espera esses segundos antes de começar a descontar, a cada lance.',
+  porLance: 'Cada jogada tem sempre o mesmo tempo. Ao apertar, o relógio do adversário começa cheio de novo.',
 };
 
 const PADRAO = {
-  config: { min: [5, 5], inc: 3, modo: 'incremento', nomes: ['Jogador 1', 'Jogador 2'], som: true, vibrar: true },
+  config: { min: [5, 5], inc: 3, lance: 30, modo: 'incremento', nomes: ['Jogador 1', 'Jogador 2'], som: true, vibrar: true },
   restante: [5 * 60000, 5 * 60000], // tempo de cada um no INÍCIO do lance atual (ms)
   vez: null,          // 0 = embaixo, 1 = em cima, null = não começou
   rodando: false,
   desde: 0,           // Date.now() de quando o relógio da vez voltou a correr
   gastoAntes: 0,      // ms já gastos neste lance antes de uma pausa
   lances: [0, 0],
+  total: [0, 0],      // tempo total gasto por cada um (ms), mostrado no tempo por lance
   esgotado: null,     // jogador que perdeu no tempo
 };
 
@@ -56,6 +67,10 @@ const $ = id => document.getElementById(id);
 
 const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
 const outro = j => 1 - j;
+const porLance = (cfg = estado.config) => cfg.modo === 'porLance';
+const tempoDoLance = (cfg = estado.config) => (cfg.lance || 30) * 1000;
+// Tempo de cada um no começo do jogo
+const temposIniciais = cfg => (porLance(cfg) ? [tempoDoLance(cfg), tempoDoLance(cfg)] : [cfg.min[0] * 60000, cfg.min[1] * 60000]);
 
 // ---------- Cálculo do tempo ----------
 
@@ -92,7 +107,15 @@ function formatar(ms) {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${String(m).padStart(2, '0')}:${s}`;
 }
 
+function formatarTotal(ms) {
+  const t = Math.floor(ms / 1000);
+  const h = Math.floor(t / 3600);
+  const m = String(Math.floor((t % 3600) / 60)).padStart(h ? 2 : 1, '0');
+  return (h ? h + ':' : '') + m + ':' + String(t % 60).padStart(2, '0');
+}
+
 function textoRitmo(cfg = estado.config) {
+  if (porLance(cfg)) return cfg.lance >= 60 && cfg.lance % 60 === 0 ? `${cfg.lance / 60} min/lance` : `${cfg.lance} s/lance`;
   const base = cfg.min[0] === cfg.min[1] ? `${cfg.min[0]}` : `${cfg.min[0]}/${cfg.min[1]}`;
   if (!cfg.inc) return `${base} min`;
   const sufixo = { incremento: '', bronstein: ' B', atraso: ' d' }[cfg.modo];
@@ -114,6 +137,15 @@ function apertar(j) {
   const gasto = gastoNoLance();
   let novo = estado.restante[j] - descontado(gasto);
   if (novo <= 0) return bandeira(j);
+  estado.total[j] = (estado.total[j] || 0) + gasto;
+  if (porLance()) {
+    // Ninguém acumula sobra: os dois voltam ao tempo cheio do lance
+    estado.restante = [tempoDoLance(), tempoDoLance()];
+    estado.lances[j]++;
+    iniciarVez(outro(j));
+    feedback();
+    return;
+  }
   const inc = estado.config.inc * 1000;
   if (estado.config.modo === 'incremento') novo += inc;
   if (estado.config.modo === 'bronstein') novo += Math.min(gasto, inc);
@@ -147,6 +179,7 @@ function pausar() {
 }
 
 function bandeira(j) {
+  if (estado.vez === j) estado.total[j] = (estado.total[j] || 0) + gastoNoLance();
   estado.restante[j] = 0;
   estado.gastoAntes = 0;
   estado.rodando = false;
@@ -160,7 +193,7 @@ function bandeira(j) {
 function novoJogo(config = estado.config) {
   const cfg = structuredClone(config);
   Object.assign(estado, structuredClone(PADRAO), { config: cfg });
-  estado.restante = [cfg.min[0] * 60000, cfg.min[1] * 60000];
+  estado.restante = temposIniciais(cfg);
   salvar();
   render();
 }
@@ -214,11 +247,14 @@ function render() {
     const ms = tempoDe(j);
     const lado = $('lado' + j);
     $('tempo' + j).textContent = formatar(ms);
-    $('lances' + j).textContent = `Lances: ${estado.lances[j]}`;
+    $('lances' + j).textContent = porLance()
+      ? `Lances: ${estado.lances[j]} · Total: ${formatarTotal((estado.total[j] || 0) + (estado.vez === j ? gastoNoLance() : 0))}`
+      : `Lances: ${estado.lances[j]}`;
     $('rotulo' + j).textContent = estado.config.nomes[j] || `Jogador ${j + 1}`;
     lado.classList.toggle('ativo', estado.vez === j && estado.esgotado === null);
     lado.classList.toggle('pausado', estado.vez === j && !estado.rodando && estado.esgotado === null);
-    lado.classList.toggle('pouco-tempo', ms < AVISO_POUCO_TEMPO && estado.vez !== null);
+    const limite = porLance() ? Math.min(AVISO_POR_LANCE, tempoDoLance() / 3) : AVISO_POUCO_TEMPO;
+    lado.classList.toggle('pouco-tempo', ms < limite && (porLance() ? estado.vez === j : estado.vez !== null));
     lado.classList.toggle('esgotado', estado.esgotado === j);
     lado.classList.toggle('venceu', estado.esgotado === outro(j));
 
@@ -240,10 +276,17 @@ function render() {
 }
 
 // Atualiza a tela enquanto o relógio corre (e checa a queda de bandeira)
+let ultimoBipe = null;
 function laco() {
   if (estado.rodando) {
-    if (tempoDe(estado.vez) <= 0) bandeira(estado.vez);
-    else render();
+    const ms = tempoDe(estado.vez);
+    if (ms <= 0) bandeira(estado.vez);
+    else {
+      render();
+      const seg = Math.ceil(ms / 1000);
+      if (porLance() && seg <= BIPES_FINAIS && seg !== ultimoBipe) tocar(660, 0.08);
+      ultimoBipe = seg;
+    }
   }
   requestAnimationFrame(laco);
 }
@@ -265,16 +308,20 @@ function preencherAjustes() {
   $('cfgMin0').value = c.min[0];
   $('cfgMin1').value = c.min[1];
   $('cfgInc').value = c.inc;
+  $('cfgLance').value = c.lance || 30;
   $('cfgModo').value = c.modo;
   $('cfgDiferente').checked = c.min[0] !== c.min[1];
   $('cfgNome0').value = c.nomes[0];
   $('cfgNome1').value = c.nomes[1];
   $('cfgVibrar').checked = c.vibrar;
-  $('dicaModo').textContent = c.inc ? DICAS_MODO[c.modo] : 'Sem acréscimo: cada jogador tem só o tempo total.';
-  $('painelAjustes').classList.toggle('diferentes', $('cfgDiferente').checked);
+  $('dicaModo').textContent = porLance(c) || c.inc ? DICAS_MODO[c.modo] : 'Sem acréscimo: cada jogador tem só o tempo total.';
+  $('painelAjustes').classList.toggle('diferentes', $('cfgDiferente').checked && !porLance(c));
+  $('painelAjustes').classList.toggle('modo-por-lance', porLance(c));
   document.querySelectorAll('.preset').forEach(b => {
     const p = PRESETS[b.dataset.i];
-    b.classList.toggle('selecionado', c.min[0] === p.min && c.min[1] === p.min && c.inc === p.inc && c.modo === 'incremento');
+    b.classList.toggle('selecionado', p.lance
+      ? porLance(c) && c.lance === p.lance
+      : c.min[0] === p.min && c.min[1] === p.min && c.inc === p.inc && c.modo === 'incremento');
   });
 }
 
@@ -286,6 +333,7 @@ function lerAjustes() {
   if (c.min[0] === 0) c.min[0] = 1;
   if (c.min[1] === 0) c.min[1] = 1;
   c.inc = num('cfgInc', 0);
+  c.lance = Math.max(3, num('cfgLance', 3));
   c.modo = $('cfgModo').value;
   c.nomes = [$('cfgNome0').value.trim() || 'Jogador 1', $('cfgNome1').value.trim() || 'Jogador 2'];
   c.vibrar = $('cfgVibrar').checked;
@@ -306,9 +354,10 @@ function montarPresets() {
     b.type = 'button';
     b.className = 'preset';
     b.dataset.i = i;
-    b.textContent = p.inc ? `${p.min}+${p.inc}` : `${p.min} min`;
+    b.textContent = p.lance ? textoRitmo({ modo: 'porLance', lance: p.lance }).replace('/lance', '') : p.inc ? `${p.min}+${p.inc}` : `${p.min} min`;
     b.addEventListener('click', () => {
-      Object.assign(rascunho, { min: [p.min, p.min], inc: p.inc, modo: 'incremento' });
+      if (p.lance) Object.assign(rascunho, { modo: 'porLance', lance: p.lance });
+      else Object.assign(rascunho, { min: [p.min, p.min], inc: p.inc, modo: 'incremento' });
       preencherAjustes();
     });
     caixa.appendChild(b);

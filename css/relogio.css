@@ -334,3 +334,27 @@
 .lado.venceu .tempo {
   color: #fff;
 }
+
+/* Campos do tempo fixo por lance x tempo total */
+.so-por-lance {
+  display: none !important;
+}
+
+.painel-relogio.modo-por-lance .so-por-lance {
+  display: flex !important;
+}
+
+.painel-relogio.modo-por-lance .so-total,
+.painel-relogio.modo-por-lance .so-diferente {
+  display: none !important;
+}
+
+.ritmo {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+/* "Tipo" ocupa a linha inteira no painel */
+.campos label:has(#cfgModo) {
+  grid-column: 1 / -1;
+}
