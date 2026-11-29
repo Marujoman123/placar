@@ -80,3 +80,47 @@
   font-size: 1.3rem;
   padding: 1rem 1.8rem;
 }
+
+/* Nome da equipe + jogador que saca (o jogador só aparece no placar compacto) */
+.nome-bloco {
+  display: contents;
+}
+
+.sacador-compacto {
+  display: none;
+}
+
+body.compacto .nome-bloco {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+body.compacto .nome-bloco .nome {
+  flex: none;
+  width: 100%;
+  font-size: 26vh;
+  line-height: 1.1;
+}
+
+body.compacto .sacador-compacto {
+  order: 2;
+  display: block;
+  font-size: 16vh;
+  line-height: 1.2;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.compacto .sacador-compacto:empty {
+  display: none;
+}
+
+body.compacto .time[data-time="b"] .sacador-compacto {
+  text-align: right;
+}
