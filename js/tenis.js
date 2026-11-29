@@ -189,6 +189,7 @@ function render() {
 document.addEventListener('DOMContentLoaded', () => {
   Placar.ligarNomes(estado, () => Placar.salvar(CHAVE, estado));
   Placar.ligarCores(estado, atualizar);
+  Placar.ligarSincronizacao(CHAVE, estado, render);
   Placar.ligarConfig(estado, { emAndamento, reiniciar });
   Placar.ligarAcoes({
     ponto,

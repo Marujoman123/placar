@@ -369,6 +369,32 @@ const Placar = {
         acao(time ? time.dataset.time : undefined, el);
       });
     });
+
+    // Toque em qualquer parte do quadrado da equipe → ação de data-acao-toque
+    // (botões, campos e elementos com ação própria continuam com a sua função)
+    document.querySelectorAll('.time[data-acao-toque]').forEach(sec => {
+      sec.addEventListener('click', e => {
+        if (e.target.closest('button, input, select, label, a, [data-acao], .quadra')) return;
+        const acao = acoes[sec.dataset.acaoToque];
+        if (acao) acao(sec.dataset.time, sec);
+      });
+    });
+  },
+
+  // Mantém abas/janelas do mesmo placar iguais (ex.: controle no navegador e placar no OBS).
+  // O evento "storage" só dispara nas OUTRAS abas do mesmo navegador.
+  ligarSincronizacao(chave, estado, aoMudar) {
+    window.addEventListener('storage', e => {
+      if (e.key !== chave || !e.newValue) return;
+      try {
+        const novo = JSON.parse(e.newValue);
+        for (const k of Object.keys(estado)) delete estado[k];
+        Object.assign(estado, novo);
+        aoMudar();
+      } catch {
+        // valor inválido: ignora
+      }
+    });
   },
 
   ligarNomes(estado, aoMudar) {
@@ -394,3 +420,18 @@ const Placar = {
     });
   },
 };
+
+// ---------- Modo compacto (placar para transmissão / OBS) ----------
+// Liga sozinho quando a janela é baixa (até 300 px de altura) ou com "?obs" na URL.
+// Mostra só uma barra com nomes, pontos e relógio, com fundo transparente.
+(function iniciarModoCompacto() {
+  const forcado = new URLSearchParams(location.search).has('obs');
+  const janelaBaixa = window.matchMedia('(max-height: 300px)');
+  const aplicar = () => {
+    document.body.classList.toggle('compacto', forcado || janelaBaixa.matches);
+    document.body.classList.toggle('sem-relogio', !document.querySelector('#tempo, .chamada'));
+  };
+  if (document.body) aplicar();
+  else document.addEventListener('DOMContentLoaded', aplicar);
+  janelaBaixa.addEventListener('change', aplicar);
+})();

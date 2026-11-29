@@ -112,8 +112,15 @@ function initEventListeners() {
   );
 
   // Tocar no número também soma ponto
-  el.pontosA.addEventListener('click', () => alterarPontos('a', +1));
-  el.pontosB.addEventListener('click', () => alterarPontos('b', +1));
+  // Tocar em qualquer parte do quadrado da equipe soma ponto (menos nos botões e no nome)
+  document.querySelectorAll('.time').forEach(sec => {
+    sec.addEventListener('click', e => {
+      if (e.target.closest('button, input')) return;
+      alterarPontos(sec.dataset.time, +1);
+    });
+  });
+
+  Placar.ligarSincronizacao(CHAVE_STORAGE, estado, render);
 
   el.nomeA.addEventListener('input', () => { estado.nomeA = el.nomeA.value; salvarEstado(); });
   el.nomeB.addEventListener('input', () => { estado.nomeB = el.nomeB.value; salvarEstado(); });

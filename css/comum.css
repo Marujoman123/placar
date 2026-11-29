@@ -137,6 +137,13 @@ main.placar {
   padding: 1.5rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   transition: background-color 0.2s, color 0.2s;
+  cursor: pointer;
+  touch-action: manipulation; /* evita zoom com toque duplo no celular */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.time input {
+  cursor: text;
 }
 
 /* Cores de cada equipe: definidas por Placar.aplicarCores (js/comum.js) */
@@ -176,7 +183,7 @@ main.placar {
 }
 
 .pontos {
-  font-size: clamp(5rem, 18vw, 14rem);
+  font-size: clamp(3rem, min(18vw, 30vh), 14rem);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -523,6 +530,223 @@ main.menu {
   font-size: 0.9rem;
   opacity: 0.7;
   line-height: 1.4;
+}
+
+/* ---------- Telas baixas (celular deitado, janelas pequenas) ---------- */
+
+@media (max-height: 520px) {
+  header {
+    padding: 0.5rem 1rem;
+  }
+
+  .status {
+    padding-bottom: 0.25rem;
+  }
+
+  .time {
+    padding: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .nome {
+    font-size: 1.3rem;
+  }
+
+  .pontos {
+    font-size: clamp(2.5rem, min(16vw, 20vh), 8rem);
+  }
+
+  .stat {
+    padding: 0.2rem 0.6rem;
+  }
+
+  .btn-mais,
+  .btn-menos {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 1.8rem;
+  }
+
+  .btn-texto {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  .stat-valor {
+    font-size: 1.2rem;
+  }
+
+  footer {
+    padding: 0.6rem;
+    gap: 0.5rem;
+  }
+
+  footer button,
+  .config select {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- Modo compacto: placar de transmissão (OBS) ----------
+   Ativado por js/comum.js quando a janela tem até 300 px de altura ou com ?obs na URL.
+   Layout: [Nome A  pontos A] [relógio] [pontos B  Nome B], fundo transparente. */
+
+body.compacto {
+  background: transparent;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.compacto main.placar {
+  display: contents;
+}
+
+body.compacto .divisor,
+body.compacto footer,
+body.compacto .botoes,
+body.compacto .parciais,
+body.compacto .quadra,
+body.compacto .stat-rotulo,
+body.compacto .oculto-compacto,
+body.compacto .indicador:not(.ativo),
+body.compacto header .voltar,
+body.compacto header h1,
+body.compacto header button,
+body.compacto .chamada-rotulo,
+body.compacto .aviso {
+  display: none !important;
+}
+
+body.compacto .time {
+  order: 1;
+  flex: 1;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4vh;
+  min-width: 0;
+  padding: 0 5vh;
+  border: none;
+  border-radius: 12vh 0 0 12vh;
+}
+
+body.compacto .time[data-time="b"] {
+  order: 3;
+  flex-direction: row-reverse;
+  border-radius: 0 12vh 12vh 0;
+}
+
+/* pontos sempre do lado do centro */
+body.compacto .nome      { order: 1; }
+body.compacto .indicador { order: 2; }
+body.compacto .stats     { order: 3; }
+body.compacto .pontos    { order: 4; }
+
+body.compacto .nome {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border: none;
+  padding: 0;
+  font-size: 30vh;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+body.compacto .time[data-time="b"] .nome {
+  text-align: right;
+}
+
+body.compacto .pontos {
+  font-size: 62vh;
+  min-width: 1.2em;
+  text-align: center;
+}
+
+body.compacto .stats {
+  flex-wrap: nowrap;
+  gap: 2vh;
+}
+
+body.compacto .stat {
+  min-width: 0;
+  padding: 1vh 3vh;
+  border-radius: 4vh;
+}
+
+body.compacto .stat-valor {
+  font-size: 24vh;
+}
+
+body.compacto .indicador {
+  font-size: 11vh;
+  padding: 1vh 3vh;
+  border-width: 0;
+}
+
+/* Centro: relógio (ou chamada do pickleball) */
+body.compacto header {
+  order: 2;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0 4vh;
+  background: #111;
+  flex-wrap: nowrap;
+}
+
+body.compacto .cronometro {
+  flex-direction: column;
+  gap: 0;
+}
+
+body.compacto #tempo {
+  font-size: 36vh;
+  margin: 0;
+  line-height: 1;
+}
+
+body.compacto .periodo {
+  font-size: 12vh;
+  white-space: nowrap;
+}
+
+body.compacto .acrescimo {
+  font-size: 16vh;
+}
+
+body.compacto .chamada {
+  font-size: 36vh;
+}
+
+/* Sem relógio (vôlei, tênis...): o centro mostra o status, ex. "Set 2" */
+body.compacto .status {
+  display: none;
+}
+
+body.compacto.sem-relogio header {
+  display: none;
+}
+
+body.compacto.sem-relogio .status {
+  order: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 28vw;
+  min-height: 0;
+  padding: 0 4vh;
+  background: #111;
+  font-size: 13vh;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
 }
 
 /* ---------- Celular em pé: equipes empilhadas ---------- */

@@ -18,6 +18,18 @@ Placares de vários esportes, seguindo as regras oficiais. Feito em HTML, CSS e 
 
 Todos têm **Desfazer**, **Trocar lados**, **Novo jogo**, **Tela cheia** e avisos automáticos (fim de set, troca de lado, bônus etc.). O placar fica salvo no navegador.
 
+## Placar na transmissão (OBS Studio)
+
+Quando a janela tem até **300 px de altura**, ou quando a URL termina em **`?obs`**, a página vira uma barra compacta (nomes, pontos e relógio) com **fundo transparente** e sem botões.
+
+1. No OBS: **Fontes > + > Navegador**.
+2. URL: `https://SEU-USUARIO.github.io/placar/volei.html?obs` (troque pelo esporte).
+3. Largura e altura: por exemplo **800 × 100**.
+
+Abas do mesmo placar abertas **no mesmo navegador** ficam sincronizadas: o que você marca em uma aparece na outra.
+
+> O OBS usa um navegador próprio. Para controlar o placar e ver o resultado na fonte do OBS, abra a página de controle (sem `?obs`) em **Exibir > Docas > Docas de navegador personalizadas** dentro do próprio OBS. *A sincronização entre a doca e a fonte ainda precisa ser testada no OBS.*
+
 ## Estrutura
 
 ```
