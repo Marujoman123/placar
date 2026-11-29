@@ -87,7 +87,8 @@
 }
 
 .sacador-compacto,
-.saque-compacto {
+.saque-compacto,
+.faixa-sideout {
   display: none;
 }
 
@@ -149,4 +150,77 @@ body.compacto .saque-compacto.visivel {
 
 body.compacto .time[data-time="b"] .saque-compacto.visivel {
   align-self: flex-end;
+}
+
+/* ---------- Animação de side out (só no placar de jogo) ---------- */
+
+/* Faixa "SIDE OUT" (em duas linhas) por cima da chamada, no centro */
+body.compacto header {
+  position: relative;
+}
+
+body.compacto .faixa-sideout.ativa {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+  color: var(--destaque);
+  font-size: 24vh;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  text-align: center;
+  pointer-events: none;
+  animation: faixa-sideout 1.8s ease-out forwards;
+}
+
+@keyframes faixa-sideout {
+  0%   { opacity: 0; transform: scale(0.6); }
+  12%  { opacity: 1; transform: scale(1.08); }
+  20%  { transform: scale(1); }
+  80%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* Brilho que atravessa a equipe que ganhou o saque */
+body.compacto .time {
+  position: relative;
+  overflow: hidden;
+}
+
+body.compacto .time.sideout::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+  animation: brilho-sideout 0.9s ease-out 0.15s forwards;
+}
+
+body.compacto .time[data-time="b"].sideout::after {
+  animation-name: brilho-sideout-b;
+}
+
+@keyframes brilho-sideout {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+@keyframes brilho-sideout-b {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.compacto .faixa-sideout.ativa { animation-duration: 1.8s; animation-name: faixa-sideout-simples; }
+  body.compacto .time.sideout::after { display: none; }
+}
+
+@keyframes faixa-sideout-simples {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
 }

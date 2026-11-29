@@ -52,6 +52,7 @@ const PADRAO = {
   primeiroSaqueDoGame: 'a',
   trocouNoMeio: false,
   encerrado: false,
+  sideOuts: 0,     // contador: quando aumenta, o placar de jogo mostra a animação de side out
 };
 
 const estado = Placar.carregar(CHAVE, PADRAO);
@@ -122,6 +123,7 @@ function rally(t) {
       estado.sacando = t;
       estado.servidor = 1;
       estado.sacadorIdx = estado.times[t].direita;
+      estado.sideOuts = (estado.sideOuts || 0) + 1;
       msg = `Side out! Saque para ${estado.times[t].nome}`;
     }
   });
@@ -240,6 +242,27 @@ function textoStatus() {
   return txt;
 }
 
+// Animação de side out no placar de jogo. Só anima quando o contador AUMENTA
+// (não anima ao abrir a página, ao desfazer nem ao começar um jogo novo).
+let sideOutsVistos = null;
+
+function reiniciarAnimacao(el, classe) {
+  el.classList.remove(classe);
+  void el.offsetWidth; // força o navegador a recomeçar a animação
+  el.classList.add(classe);
+}
+
+function animarSideOut(t) {
+  reiniciarAnimacao($('faixaSideOut'), 'ativa');
+  reiniciarAnimacao(Placar.secao(t), 'sideout');
+}
+
+function verificarSideOut() {
+  const n = estado.sideOuts || 0;
+  if (sideOutsVistos !== null && n > sideOutsVistos && !estado.encerrado) animarSideOut(estado.sacando);
+  sideOutsVistos = n;
+}
+
 function render() {
   Placar.preencherTimes(estado.times);
   Placar.marcarIndicador('saque', estado.encerrado ? null : estado.sacando);
@@ -277,6 +300,7 @@ function render() {
   }
 
   $('status').textContent = textoStatus();
+  verificarSideOut();
 }
 
 // ---------- Início ----------
