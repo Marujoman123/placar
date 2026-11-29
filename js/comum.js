@@ -681,6 +681,63 @@ const PlacarOBS = (() => {
   };
 })();
 
+// ---------- Links do projeto: compartilhar e estrela no GitHub (em todas as páginas) ----------
+const PROJETO = {
+  repositorio: 'https://github.com/Marujoman123/placar',
+  site: 'https://marujoman123.github.io/placar/',
+};
+
+(function iniciarLinksProjeto() {
+  // Link público da página, sem parâmetros (não vaza ?obs nem a senha do OBS)
+  const linkDaPagina = () => {
+    if (location.protocol === 'file:') {
+      const arquivo = location.pathname.split('/').pop();
+      return PROJETO.site + (arquivo === 'index.html' ? '' : arquivo);
+    }
+    return location.origin + location.pathname;
+  };
+
+  async function compartilhar() {
+    const url = linkDaPagina();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return; // a pessoa cancelou
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      Placar.aviso('Link copiado: ' + url);
+    } catch {
+      prompt('Copie o link:', url);
+    }
+  }
+
+  const montar = () => {
+    const nav = document.createElement('nav');
+    nav.className = 'links-projeto';
+    nav.setAttribute('aria-label', 'Compartilhar e apoiar o projeto');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '🔗 Compartilhar';
+    btn.addEventListener('click', compartilhar);
+
+    const estrela = document.createElement('a');
+    estrela.href = PROJETO.repositorio;
+    estrela.target = '_blank';
+    estrela.rel = 'noopener';
+    estrela.textContent = '⭐ Dar uma estrela no GitHub';
+
+    nav.append(btn, estrela);
+    document.body.appendChild(nav);
+  };
+  if (document.body) montar();
+  else document.addEventListener('DOMContentLoaded', montar);
+})();
+
 // ---------- Modo compacto (placar para transmissão / OBS) ----------
 // Liga sozinho quando a janela é baixa (até 300 px de altura) ou com "?obs" na URL.
 // Mostra só uma barra com nomes, pontos e relógio, com fundo transparente.
@@ -688,6 +745,7 @@ const PlacarOBS = (() => {
   const forcado = new URLSearchParams(location.search).has('obs');
   const janelaBaixa = window.matchMedia('(max-height: 300px)');
   const aplicar = () => {
+    if (!document.querySelector('main.placar')) return; // menu: nunca vira placar de jogo
     document.body.classList.toggle('compacto', forcado || janelaBaixa.matches);
     document.body.classList.toggle('sem-relogio', !document.querySelector('#tempo, .chamada'));
   };
