@@ -267,9 +267,10 @@ function render() {
       linha.classList.toggle('sacando', saca);
     }
 
-    // Placar compacto (OBS): nome de quem saca abaixo do nome da equipe
-    const mostraSacador = duplas() && !estado.encerrado && t === estado.sacando;
-    sec.querySelector('.sacador-compacto').textContent = mostraSacador ? nomeDoSacador() : '';
+    // Placar de jogo (OBS): nome de quem saca e "Saque" abaixo do nome da equipe
+    const saca = !estado.encerrado && t === estado.sacando;
+    sec.querySelector('.sacador-compacto').textContent = saca && duplas() ? nomeDoSacador() : '';
+    sec.querySelector('.saque-compacto').classList.toggle('visivel', saca);
 
     sec.querySelector('.stat-games').classList.toggle('oculto', estado.config.melhorDe === 1);
     sec.querySelector('[data-acao="tempo"]').disabled = estado.encerrado || time.tempos <= 0;

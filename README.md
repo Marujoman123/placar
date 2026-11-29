@@ -18,9 +18,9 @@ Placares de vários esportes, seguindo as regras oficiais. Feito em HTML, CSS e 
 
 Todos têm **Desfazer**, **Trocar lados**, **Novo jogo**, **Tela cheia** e avisos automáticos (fim de set, troca de lado, bônus etc.). O placar fica salvo no navegador.
 
-## Placar na transmissão (OBS Studio)
+## Placar de jogo (OBS Studio)
 
-Quando a janela tem até **300 px de altura**, ou quando a URL tem **`?obs`**, a página vira uma barra compacta (nomes, pontos e relógio) com **fundo transparente** e sem botões.
+Quando a janela tem até **300 px de altura**, ou quando a URL tem **`?obs`**, a página vira o **placar de jogo**: uma barra (nomes, pontos e relógio) com **fundo transparente** e sem botões.
 
 O OBS tem um navegador próprio e não enxerga o que você marca no Chrome. A ponte é o **servidor WebSocket do próprio OBS** (vem no OBS 28 ou mais novo, sem custo e sem serviço externo):
 
