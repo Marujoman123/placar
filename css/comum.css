@@ -532,6 +532,55 @@ main.menu {
   line-height: 1.4;
 }
 
+/* ---------- Painel do OBS ---------- */
+
+.painel-obs ol {
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+.campo-obs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+.campo-obs input[type="password"],
+.campo-obs input[type="number"],
+.campo-obs input[type="text"] {
+  background: #111;
+  color: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 1rem;
+}
+
+.campo-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+}
+
+.campo-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.status-obs {
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+footer .btn-obs.obs-conectado {
+  border-color: #2ecc71;
+}
+
 /* ---------- Telas baixas (celular deitado, janelas pequenas) ---------- */
 
 @media (max-height: 520px) {

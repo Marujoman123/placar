@@ -31,6 +31,13 @@ const Placar = {
 
   salvar(chave, estado) {
     localStorage.setItem(chave, JSON.stringify(estado));
+    PlacarOBS.enviarEstado(chave, estado);
+  },
+
+  // Troca todo o conteúdo do estado (mantém o mesmo objeto, que o resto do código usa)
+  substituirEstado(estado, novo) {
+    for (const k of Object.keys(estado)) delete estado[k];
+    Object.assign(estado, novo);
   },
 
   // Volta ao estado inicial mantendo nomes, cores das equipes e configurações
@@ -381,15 +388,15 @@ const Placar = {
     });
   },
 
-  // Mantém abas/janelas do mesmo placar iguais (ex.: controle no navegador e placar no OBS).
-  // O evento "storage" só dispara nas OUTRAS abas do mesmo navegador.
+  // Mantém abas/janelas do mesmo placar iguais.
+  // - Mesmo navegador: evento "storage" (só dispara nas OUTRAS abas).
+  // - Fonte do OBS: via obs-websocket (ver PlacarOBS abaixo).
   ligarSincronizacao(chave, estado, aoMudar) {
+    PlacarOBS.registrar(chave, estado, aoMudar);
     window.addEventListener('storage', e => {
       if (e.key !== chave || !e.newValue) return;
       try {
-        const novo = JSON.parse(e.newValue);
-        for (const k of Object.keys(estado)) delete estado[k];
-        Object.assign(estado, novo);
+        Placar.substituirEstado(estado, JSON.parse(e.newValue));
         aoMudar();
       } catch {
         // valor inválido: ignora
@@ -420,6 +427,259 @@ const Placar = {
     });
   },
 };
+
+// ---------- Ligação com o OBS (obs-websocket, já vem no OBS 28+) ----------
+// O OBS tem um navegador próprio, então a fonte não enxerga o localStorage da página de controle.
+// A ponte é o servidor WebSocket do próprio OBS (Ferramentas > Configurações do servidor WebSocket):
+//   - Página de controle (sem ?obs): ao salvar, envia o estado com BroadcastCustomEvent.
+//   - Fonte do OBS (com ?obs): recebe o CustomEvent e mostra o estado. Ao conectar, pede o estado atual.
+// Link da fonte: <esporte>.html?obs&senha=SENHA (e &porta=N se não for 4455).
+const PlacarOBS = (() => {
+  const CHAVE_CONFIG = 'placar-obs';
+  const PORTA_PADRAO = 4455;
+  const params = new URLSearchParams(location.search);
+  const ehFonte = params.has('obs');
+  const meuId = Math.random().toString(36).slice(2);
+  const ouvintes = [];
+  let ws = null;
+  let pronto = false;
+  let chave = null;
+  let estado = null;
+  let aoMudar = null;
+  let tentativa = null;
+  let status = 'desligado';
+
+  function lerConfig() {
+    if (ehFonte) {
+      return { ativo: true, porta: Number(params.get('porta')) || PORTA_PADRAO, senha: params.get('senha') || '' };
+    }
+    const padrao = { ativo: false, porta: PORTA_PADRAO, senha: '' };
+    try {
+      return { ...padrao, ...JSON.parse(localStorage.getItem(CHAVE_CONFIG)) };
+    } catch {
+      return padrao;
+    }
+  }
+
+  function salvarConfig(cfg) {
+    localStorage.setItem(CHAVE_CONFIG, JSON.stringify(cfg));
+  }
+
+  function mudarStatus(s) {
+    status = s;
+    ouvintes.forEach(f => f(s));
+  }
+
+  async function sha256Base64(texto) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+    return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  }
+
+  function enviar(op, d) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ op, d }));
+  }
+
+  function transmitir(dados) {
+    if (!pronto) return;
+    enviar(6, {
+      requestType: 'BroadcastCustomEvent',
+      requestId: String(Date.now()),
+      requestData: { eventData: { app: 'placar', de: meuId, chave, ...dados } },
+    });
+  }
+
+  function receber(d) {
+    if (!d || d.app !== 'placar' || d.de === meuId || d.chave !== chave) return;
+    if (d.tipo === 'pedido' && !ehFonte) {
+      transmitir({ tipo: 'estado', estado });
+    } else if (d.tipo === 'estado' && ehFonte && d.estado) {
+      Placar.substituirEstado(estado, d.estado);
+      aoMudar();
+    }
+  }
+
+  function desconectar() {
+    clearTimeout(tentativa);
+    pronto = false;
+    if (ws) {
+      ws.onclose = null;
+      ws.close();
+      ws = null;
+    }
+  }
+
+  function agendar() {
+    clearTimeout(tentativa);
+    if (lerConfig().ativo) tentativa = setTimeout(conectar, 3000);
+  }
+
+  function conectar() {
+    desconectar();
+    const cfg = lerConfig();
+    if (!cfg.ativo || !chave) {
+      mudarStatus('desligado');
+      return;
+    }
+    mudarStatus('conectando');
+    try {
+      ws = new WebSocket(`ws://localhost:${cfg.porta}`);
+    } catch {
+      mudarStatus('erro');
+      agendar();
+      return;
+    }
+    ws.onmessage = async e => {
+      let m;
+      try {
+        m = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      if (m.op === 0) {
+        // Hello → Identify (com senha, se o OBS exigir). eventSubscriptions 1 = eventos gerais (CustomEvent)
+        const d = { rpcVersion: 1, eventSubscriptions: 1 };
+        const auth = m.d.authentication;
+        if (auth) {
+          if (!cfg.senha) {
+            mudarStatus('senha');
+            desconectar();
+            return;
+          }
+          const segredo = await sha256Base64(cfg.senha + auth.salt);
+          d.authentication = await sha256Base64(segredo + auth.challenge);
+        }
+        enviar(1, d);
+      } else if (m.op === 2) {
+        pronto = true;
+        mudarStatus('conectado');
+        if (ehFonte) transmitir({ tipo: 'pedido' });
+        else transmitir({ tipo: 'estado', estado });
+      } else if (m.op === 5 && m.d.eventType === 'CustomEvent') {
+        receber(m.d.eventData);
+      }
+    };
+    ws.onclose = e => {
+      pronto = false;
+      ws = null;
+      if (e.code === 4009) {
+        mudarStatus('senha'); // senha errada: não adianta tentar de novo
+        return;
+      }
+      mudarStatus('erro');
+      agendar();
+    };
+  }
+
+  // ---------- Painel "📡 OBS" (só na página de controle) ----------
+
+  const TEXTO_STATUS = {
+    desligado: 'Desligado',
+    conectando: 'Conectando…',
+    conectado: '✅ Conectado ao OBS',
+    erro: '⚠️ OBS não encontrado. Ele está aberto e com o servidor WebSocket ativado?',
+    senha: '⚠️ Senha errada ou faltando',
+  };
+
+  function linkDaFonte(cfg) {
+    let url = location.origin + location.pathname + '?obs';
+    if (cfg.senha) url += '&senha=' + encodeURIComponent(cfg.senha);
+    if (cfg.porta !== PORTA_PADRAO) url += '&porta=' + cfg.porta;
+    return url;
+  }
+
+  function abrirPainel() {
+    document.getElementById('painelOBS')?.remove();
+    const cfg = lerConfig();
+    const painel = document.createElement('dialog');
+    painel.id = 'painelOBS';
+    painel.className = 'painel-cores';
+    painel.innerHTML = `
+      <div class="painel-conteudo painel-obs">
+        <h2>📡 Placar no OBS</h2>
+        <ol>
+          <li>No OBS: <b>Ferramentas › Configurações do servidor WebSocket</b>. Marque
+            <b>Ativar servidor WebSocket</b> e veja a senha em <b>Mostrar informações de conexão</b>.</li>
+          <li>Preencha a senha aqui e ligue a conexão.</li>
+          <li>No OBS: <b>Fontes › + › Navegador</b>, cole o link abaixo, tamanho <b>800 × 100</b>.</li>
+        </ol>
+        <label class="campo-obs">Senha do WebSocket <input type="password" name="senha" autocomplete="off"></label>
+        <label class="campo-obs">Porta <input type="number" name="porta" min="1" max="65535"></label>
+        <label class="campo-obs campo-check"><input type="checkbox" name="ativo"> Enviar este placar para o OBS</label>
+        <p class="status-obs" aria-live="polite"></p>
+        <label class="campo-obs">Link da fonte do OBS <input type="text" name="link" readonly></label>
+        <div class="painel-botoes">
+          <button type="button" data-obs="copiar">Copiar link</button>
+          <button type="button" data-obs="fechar">Fechar</button>
+        </div>
+      </div>`;
+    const campo = nome => painel.querySelector(`[name="${nome}"]`);
+    const statusEl = painel.querySelector('.status-obs');
+    campo('senha').value = cfg.senha;
+    campo('porta').value = cfg.porta;
+    campo('ativo').checked = cfg.ativo;
+    campo('link').value = linkDaFonte(cfg);
+
+    const mostrarStatus = s => { statusEl.textContent = TEXTO_STATUS[s] || s; };
+    mostrarStatus(status);
+    ouvintes.push(mostrarStatus);
+
+    const aplicar = () => {
+      const novo = {
+        ativo: campo('ativo').checked,
+        senha: campo('senha').value,
+        porta: Number(campo('porta').value) || PORTA_PADRAO,
+      };
+      salvarConfig(novo);
+      campo('link').value = linkDaFonte(novo);
+      conectar();
+    };
+    campo('ativo').addEventListener('change', aplicar);
+    campo('senha').addEventListener('change', aplicar);
+    campo('porta').addEventListener('change', aplicar);
+
+    painel.querySelector('[data-obs="copiar"]').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(campo('link').value);
+        Placar.aviso('Link copiado. Cole na fonte de navegador do OBS.');
+      } catch {
+        campo('link').select();
+      }
+    });
+    painel.querySelector('[data-obs="fechar"]').addEventListener('click', () => painel.close());
+    painel.addEventListener('click', e => { if (e.target === painel) painel.close(); });
+    painel.addEventListener('close', () => {
+      ouvintes.splice(ouvintes.indexOf(mostrarStatus), 1);
+      painel.remove();
+    });
+    document.body.appendChild(painel);
+    painel.showModal();
+  }
+
+  function criarBotao() {
+    const rodape = document.querySelector('footer');
+    if (!rodape) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-obs';
+    btn.textContent = '📡 OBS';
+    btn.addEventListener('click', abrirPainel);
+    ouvintes.push(s => btn.classList.toggle('obs-conectado', s === 'conectado'));
+    rodape.insertBefore(btn, rodape.querySelector('[data-acao="telaCheia"], #btnTelaCheia'));
+  }
+
+  return {
+    registrar(c, e, fn) {
+      chave = c;
+      estado = e;
+      aoMudar = fn;
+      if (!ehFonte) criarBotao();
+      conectar();
+    },
+    enviarEstado(c, e) {
+      if (!ehFonte && c === chave) transmitir({ tipo: 'estado', estado: e });
+    },
+  };
+})();
 
 // ---------- Modo compacto (placar para transmissão / OBS) ----------
 // Liga sozinho quando a janela é baixa (até 300 px de altura) ou com "?obs" na URL.

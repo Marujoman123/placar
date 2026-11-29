@@ -25,7 +25,7 @@ function carregarEstado() {
 }
 
 function salvarEstado() {
-  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estado));
+  Placar.salvar(CHAVE_STORAGE, estado);
 }
 
 function formatarTempo(totalSegundos) {
