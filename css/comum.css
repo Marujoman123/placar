@@ -678,6 +678,44 @@ main.menu {
   min-height: 1.2em;
 }
 
+.ajuda-permissao {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #ffd9a0;
+  background: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.35);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.resultado-teste {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.resultado-teste .passo-erro {
+  color: #ff9c8a;
+}
+
+/* Aviso no canto da fonte do OBS quando ela não consegue conectar */
+.aviso-fonte-obs {
+  position: fixed;
+  top: 2px;
+  left: 2px;
+  z-index: 10;
+  max-width: 90vw;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(170, 20, 10, 0.9);
+  color: #fff;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  pointer-events: none;
+}
+
 footer .btn-obs.obs-conectado {
   border-color: #2ecc71;
 }

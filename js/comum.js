@@ -617,9 +617,14 @@ const Placar = {
 //   - Página de controle (sem ?obs): ao salvar, envia o estado com BroadcastCustomEvent.
 //   - Fonte do OBS (com ?obs): recebe o CustomEvent e mostra o estado. Ao conectar, pede o estado atual.
 // Link da fonte: <esporte>.html?obs&senha=SENHA (e &porta=N se não for 4455).
+//
+// Atenção (Chrome 142+): um site da internet (ex.: github.io) só pode falar com programas do
+// próprio PC (localhost) com a permissão "Apps neste dispositivo" / "Rede local". Sem ela, o Chrome
+// bloqueia a ligação (ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS). O navegador do OBS não tem essa regra.
 const PlacarOBS = (() => {
   const CHAVE_CONFIG = 'placar-obs';
   const PORTA_PADRAO = 4455;
+  const TAMANHO_SUGERIDO = '1200 × 200';
   const params = new URLSearchParams(location.search);
   const ehFonte = params.has('obs');
   const meuId = Math.random().toString(36).slice(2);
@@ -631,6 +636,7 @@ const PlacarOBS = (() => {
   let aoMudar = null;
   let tentativa = null;
   let status = 'desligado';
+  let geracao = 0; // invalida conexões antigas quando uma nova começa
 
   function lerConfig() {
     if (ehFonte) {
@@ -658,6 +664,43 @@ const PlacarOBS = (() => {
     return btoa(String.fromCharCode(...new Uint8Array(buf)));
   }
 
+  async function respostaDaSenha(senha, auth) {
+    const segredo = await sha256Base64(senha + auth.salt);
+    return sha256Base64(segredo + auth.challenge);
+  }
+
+  // ---------- Permissão de rede local (Chrome) ----------
+
+  // Página aberta como arquivo ou no próprio PC não passa pela regra
+  const sitePublico = () => !['file:', ''].includes(location.protocol) &&
+    !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+  async function estadoPermissao() {
+    if (!sitePublico() || !navigator.permissions) return 'granted';
+    for (const name of ['loopback-network', 'local-network-access']) {
+      try {
+        return (await navigator.permissions.query({ name })).state;
+      } catch {
+        // nome não existe neste navegador: tenta o próximo
+      }
+    }
+    return 'granted'; // navegador sem essa regra
+  }
+
+  // Faz o Chrome mostrar a pergunta "Permitir acesso a apps neste dispositivo?"
+  // (precisa ser chamado a partir de um clique)
+  async function pedirPermissao(porta) {
+    if ((await estadoPermissao()) !== 'prompt') return estadoPermissao();
+    try {
+      await fetch(`http://localhost:${porta}/`, { mode: 'no-cors', cache: 'no-store', targetAddressSpace: 'loopback' });
+    } catch {
+      // a resposta não importa; o que importa é a permissão
+    }
+    return estadoPermissao();
+  }
+
+  // ---------- Conexão principal ----------
+
   function enviar(op, d) {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ op, d }));
   }
@@ -678,32 +721,46 @@ const PlacarOBS = (() => {
     } else if (d.tipo === 'estado' && ehFonte && d.estado) {
       Placar.substituirEstado(estado, d.estado);
       aoMudar();
+    } else if (d.tipo === 'ping' && ehFonte) {
+      transmitir({ tipo: 'pong', para: d.de }); // resposta ao "Testar conexão"
     }
   }
 
   function desconectar() {
     clearTimeout(tentativa);
+    geracao++;
     pronto = false;
     if (ws) {
       ws.onclose = null;
+      ws.onmessage = null;
       ws.close();
       ws = null;
     }
   }
 
-  function agendar() {
+  function agendar(ms = 3000) {
     clearTimeout(tentativa);
-    if (lerConfig().ativo) tentativa = setTimeout(conectar, 3000);
+    if (lerConfig().ativo) tentativa = setTimeout(conectar, ms);
   }
 
-  function conectar() {
+  async function conectar() {
     desconectar();
+    const minha = geracao;
     const cfg = lerConfig();
     if (!cfg.ativo || !chave) {
       mudarStatus('desligado');
       return;
     }
     mudarStatus('conectando');
+
+    // Permissão negada: não adianta tentar (e evita ficar abrindo conexões no OBS a cada segundo)
+    const perm = await estadoPermissao();
+    if (minha !== geracao) return;
+    if (perm === 'denied') {
+      mudarStatus('permissao');
+      return;
+    }
+
     try {
       ws = new WebSocket(`ws://localhost:${cfg.porta}`);
     } catch {
@@ -724,14 +781,13 @@ const PlacarOBS = (() => {
         const auth = m.d.authentication;
         if (auth) {
           if (!cfg.senha) {
-            mudarStatus('senha');
+            mudarStatus('sem-senha');
             desconectar();
             return;
           }
-          const segredo = await sha256Base64(cfg.senha + auth.salt);
-          d.authentication = await sha256Base64(segredo + auth.challenge);
+          d.authentication = await respostaDaSenha(cfg.senha, auth);
         }
-        enviar(1, d);
+        if (minha === geracao) enviar(1, d);
       } else if (m.op === 2) {
         pronto = true;
         mudarStatus('conectado');
@@ -741,26 +797,123 @@ const PlacarOBS = (() => {
         receber(m.d.eventData);
       }
     };
-    ws.onclose = e => {
+    ws.onclose = async e => {
       pronto = false;
       ws = null;
       if (e.code === 4009) {
         mudarStatus('senha'); // senha errada: não adianta tentar de novo
         return;
       }
-      mudarStatus('erro');
-      agendar();
+      const p = await estadoPermissao();
+      if (minha !== geracao) return;
+      if (p === 'denied') {
+        mudarStatus('permissao');
+        return;
+      }
+      mudarStatus(p === 'prompt' ? 'permissao' : 'erro');
+      agendar(p === 'prompt' ? 10000 : 3000);
     };
   }
 
+  // ---------- Testar conexão (passo a passo) ----------
+  // Usa uma conexão separada: confere permissão, OBS, senha e se a fonte do placar responde.
+
+  async function testar(cfg, passo) {
+    const sessaoId = 'teste-' + Math.random().toString(36).slice(2);
+    let sock = null;
+    const fechar = () => { try { sock?.close(); } catch {} };
+
+    try {
+      // 1. Permissão do navegador
+      const perm = await pedirPermissao(cfg.porta);
+      if (perm === 'denied') {
+        passo(false, 'O Chrome está bloqueando o acesso ao OBS.', 'permissao');
+        return;
+      }
+      passo(true, perm === 'granted' ? 'Navegador com permissão para acessar o OBS' : 'Permissão do navegador ainda não respondida');
+
+      // 2. Encontrar o OBS
+      sock = new WebSocket(`ws://localhost:${cfg.porta}`);
+      const fila = [];
+      let esperando = null;
+      sock.onmessage = e => {
+        const m = JSON.parse(e.data);
+        if (esperando && esperando.filtro(m)) { const r = esperando.resolver; esperando = null; r(m); } else fila.push(m);
+      };
+      let fechou = null;
+      sock.onclose = e => {
+        fechou = e;
+        if (esperando) { const r = esperando.resolver; esperando = null; r(null); }
+      };
+      const esperar = (filtro, ms) => new Promise(resolver => {
+        const i = fila.findIndex(filtro);
+        if (i >= 0) return resolver(fila.splice(i, 1)[0]);
+        if (fechou) return resolver(null);
+        esperando = { filtro, resolver };
+        setTimeout(() => { if (esperando?.resolver === resolver) { esperando = null; resolver(null); } }, ms);
+      });
+
+      const hello = await esperar(m => m.op === 0, 4000);
+      if (!hello) {
+        const p = await estadoPermissao();
+        if (p !== 'granted') passo(false, 'O Chrome não deixou a página falar com o OBS.', 'permissao');
+        else passo(false, `OBS não encontrado na porta ${cfg.porta}. Abra o OBS e confira em Ferramentas › Configurações do servidor WebSocket se "Ativar servidor WebSocket" está marcado e se a porta é a mesma.`);
+        return;
+      }
+      passo(true, `OBS encontrado (obs-websocket ${hello.d.obsWebSocketVersion})`);
+
+      // 3. Senha
+      const d = { rpcVersion: 1, eventSubscriptions: 1 };
+      if (hello.d.authentication) {
+        if (!cfg.senha) {
+          passo(false, 'O OBS pede senha e ela não foi preenchida aqui.');
+          return;
+        }
+        d.authentication = await respostaDaSenha(cfg.senha, hello.d.authentication);
+      }
+      sock.send(JSON.stringify({ op: 1, d }));
+      const ok = await esperar(m => m.op === 2, 4000);
+      if (!ok) {
+        if (fechou?.code === 4009) passo(false, 'Senha recusada pelo OBS. Copie a senha atual em Ferramentas › Configurações do servidor WebSocket › Mostrar informações de conexão.');
+        else passo(false, 'O OBS não aceitou a conexão (código ' + (fechou?.code ?? 'sem resposta') + ').');
+        return;
+      }
+      passo(true, hello.d.authentication ? 'Senha aceita' : 'Conectado (o OBS não pede senha)');
+
+      // 4. A fonte do placar no OBS responde?
+      sock.send(JSON.stringify({
+        op: 6,
+        d: { requestType: 'BroadcastCustomEvent', requestId: sessaoId, requestData: { eventData: { app: 'placar', de: sessaoId, chave, tipo: 'ping' } } },
+      }));
+      const pong = await esperar(m => m.op === 5 && m.d.eventType === 'CustomEvent' &&
+        m.d.eventData?.tipo === 'pong' && m.d.eventData?.para === sessaoId, 3000);
+      if (pong) {
+        passo(true, 'A fonte deste placar no OBS respondeu. Está tudo ligado!');
+      } else {
+        passo(false, 'Nenhuma fonte deste placar respondeu no OBS. Confira se a fonte de navegador usa o link abaixo (com a senha atual) e clique em "Atualizar" nas propriedades da fonte. Se ela mostrar "⚠ senha errada", o link está com a senha antiga.');
+      }
+    } catch (e) {
+      passo(false, 'Erro inesperado: ' + e.message);
+    } finally {
+      fechar();
+    }
+  }
+
   // ---------- Painel "📡 OBS" (só na página de controle) ----------
+
+  const AJUDA_PERMISSAO = `No Chrome, clique no ícone à esquerda do endereço (cadeado ou ⚙) ›
+    <b>Configurações do site</b> › em <b>Apps neste dispositivo</b> (ou <b>Rede local</b>) escolha <b>Permitir</b>,
+    e recarregue a página. Outra opção: use esta página numa doca do OBS
+    (<b>Docas › Docas de navegador personalizadas</b>), que não tem esse bloqueio.`;
 
   const TEXTO_STATUS = {
     desligado: 'Desligado',
     conectando: 'Conectando…',
     conectado: '✅ Conectado ao OBS',
     erro: '⚠️ OBS não encontrado. Ele está aberto e com o servidor WebSocket ativado?',
-    senha: '⚠️ Senha errada ou faltando',
+    senha: '⚠️ Senha recusada pelo OBS. Confira a senha atual no OBS.',
+    'sem-senha': '⚠️ O OBS pede senha: preencha o campo acima.',
+    permissao: '⚠️ O Chrome está bloqueando o acesso ao OBS. Clique em "Testar conexão" e, se o Chrome perguntar, escolha Permitir.',
   };
 
   function linkDaFonte(cfg) {
@@ -778,47 +931,81 @@ const PlacarOBS = (() => {
     painel.className = 'painel-cores';
     painel.innerHTML = `
       <div class="painel-conteudo painel-obs">
-        <h2>📡 Placar no OBS</h2>
+        <h2>📡 Placar de jogo no OBS</h2>
         <ol>
           <li>No OBS: <b>Ferramentas › Configurações do servidor WebSocket</b>. Marque
-            <b>Ativar servidor WebSocket</b> e veja a senha em <b>Mostrar informações de conexão</b>.</li>
-          <li>Preencha a senha aqui e ligue a conexão.</li>
-          <li>No OBS: <b>Fontes › + › Navegador</b>, cole o link abaixo, tamanho <b>800 × 100</b>.</li>
+            <b>Ativar servidor WebSocket</b> e copie a senha em <b>Mostrar informações de conexão</b>.</li>
+          <li>Cole a senha aqui, marque <b>Enviar este placar para o OBS</b> e clique em <b>Testar conexão</b>.</li>
+          <li>No OBS: <b>Fontes › + › Navegador</b>, cole o link abaixo, tamanho <b>${TAMANHO_SUGERIDO}</b>.
+            Se a senha mudar, copie o link de novo.</li>
         </ol>
         <label class="campo-obs">Senha do WebSocket <input type="password" name="senha" autocomplete="off"></label>
         <label class="campo-obs">Porta <input type="number" name="porta" min="1" max="65535"></label>
         <label class="campo-obs campo-check"><input type="checkbox" name="ativo"> Enviar este placar para o OBS</label>
         <p class="status-obs" aria-live="polite"></p>
-        <label class="campo-obs">Link da fonte do OBS <input type="text" name="link" readonly></label>
+        <div class="ajuda-permissao oculto">${AJUDA_PERMISSAO}</div>
+        <ul class="resultado-teste oculto" aria-live="polite"></ul>
+        <label class="campo-obs">Link da fonte do OBS (${TAMANHO_SUGERIDO}) <input type="text" name="link" readonly></label>
         <div class="painel-botoes">
+          <button type="button" data-obs="testar">🔌 Testar conexão</button>
           <button type="button" data-obs="copiar">Copiar link</button>
           <button type="button" data-obs="fechar">Fechar</button>
         </div>
       </div>`;
     const campo = nome => painel.querySelector(`[name="${nome}"]`);
     const statusEl = painel.querySelector('.status-obs');
+    const ajudaEl = painel.querySelector('.ajuda-permissao');
+    const resultadoEl = painel.querySelector('.resultado-teste');
     campo('senha').value = cfg.senha;
     campo('porta').value = cfg.porta;
     campo('ativo').checked = cfg.ativo;
     campo('link').value = linkDaFonte(cfg);
 
-    const mostrarStatus = s => { statusEl.textContent = TEXTO_STATUS[s] || s; };
+    const mostrarStatus = s => {
+      statusEl.textContent = TEXTO_STATUS[s] || s;
+      if (s === 'permissao') ajudaEl.classList.remove('oculto');
+    };
     mostrarStatus(status);
     ouvintes.push(mostrarStatus);
 
-    const aplicar = () => {
-      const novo = {
-        ativo: campo('ativo').checked,
-        senha: campo('senha').value,
-        porta: Number(campo('porta').value) || PORTA_PADRAO,
-      };
+    const lerCampos = () => ({
+      ativo: campo('ativo').checked,
+      senha: campo('senha').value.trim(),
+      porta: Number(campo('porta').value) || PORTA_PADRAO,
+    });
+
+    const aplicar = async () => {
+      const novo = lerCampos();
       salvarConfig(novo);
       campo('link').value = linkDaFonte(novo);
+      if (novo.ativo) await pedirPermissao(novo.porta); // este "change" vem de um clique: o Chrome pode perguntar
       conectar();
     };
     campo('ativo').addEventListener('change', aplicar);
     campo('senha').addEventListener('change', aplicar);
     campo('porta').addEventListener('change', aplicar);
+
+    const btnTestar = painel.querySelector('[data-obs="testar"]');
+    btnTestar.addEventListener('click', async () => {
+      const atual = lerCampos();
+      salvarConfig(atual);
+      campo('link').value = linkDaFonte(atual);
+      resultadoEl.innerHTML = '';
+      resultadoEl.classList.remove('oculto');
+      ajudaEl.classList.add('oculto');
+      btnTestar.disabled = true;
+      btnTestar.textContent = 'Testando…';
+      await testar(atual, (ok, texto, tipo) => {
+        const li = document.createElement('li');
+        li.className = ok ? 'passo-ok' : 'passo-erro';
+        li.textContent = (ok ? '✅ ' : '❌ ') + texto;
+        resultadoEl.appendChild(li);
+        if (tipo === 'permissao') ajudaEl.classList.remove('oculto');
+      });
+      btnTestar.disabled = false;
+      btnTestar.textContent = '🔌 Testar conexão';
+      if (atual.ativo) conectar();
+    });
 
     painel.querySelector('[data-obs="copiar"]').addEventListener('click', async () => {
       try {
@@ -850,12 +1037,38 @@ const PlacarOBS = (() => {
     rodape.insertBefore(btn, rodape.querySelector('[data-acao="telaCheia"], #btnTelaCheia'));
   }
 
+  // Na fonte do OBS: aviso pequeno no canto quando não consegue conectar (aparece na prévia do OBS)
+  function criarAvisoNaFonte() {
+    const el = document.createElement('div');
+    el.className = 'aviso-fonte-obs oculto';
+    document.body.appendChild(el);
+    let timer = null;
+    const textos = {
+      senha: '⚠ Placar: senha errada no link da fonte. Copie o link de novo no botão 📡 OBS.',
+      'sem-senha': '⚠ Placar: o OBS pede senha e o link da fonte está sem senha.',
+      erro: '⚠ Placar: servidor WebSocket do OBS não encontrado.',
+    };
+    ouvintes.push(s => {
+      clearTimeout(timer);
+      if (!textos[s]) {
+        el.classList.add('oculto');
+        return;
+      }
+      // espera um pouco para não piscar em quedas rápidas
+      timer = setTimeout(() => {
+        el.textContent = textos[s];
+        el.classList.remove('oculto');
+      }, s === 'erro' ? 6000 : 0);
+    });
+  }
+
   return {
     registrar(c, e, fn) {
       chave = c;
       estado = e;
       aoMudar = fn;
-      if (!ehFonte) criarBotao();
+      if (ehFonte) criarAvisoNaFonte();
+      else criarBotao();
       conectar();
     },
     enviarEstado(c, e) {

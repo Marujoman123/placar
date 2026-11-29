@@ -27,13 +27,15 @@ O OBS tem um navegador próprio e não enxerga o que você marca no Chrome. A po
 
 1. No OBS: **Ferramentas > Configurações do servidor WebSocket**. Marque **Ativar servidor WebSocket** e copie a senha em **Mostrar informações de conexão**.
 2. No placar (no Chrome do mesmo PC, ou numa doca do OBS em **Docas > Docas de navegador personalizadas**), clique em **📡 OBS**, cole a senha e marque **Enviar este placar para o OBS**.
-3. Clique em **Copiar link** e crie no OBS uma fonte **Navegador** com esse link, tamanho **800 × 100**.
+3. Clique em **Copiar link** e crie no OBS uma fonte **Navegador** com esse link, tamanho **1200 × 200**.
 
 O link da fonte fica assim: `https://SEU-USUARIO.github.io/placar/pickleball.html?obs&senha=SENHA` (com `&porta=N` se a porta não for 4455).
 
 - Cada esporte tem seu próprio link. A fonte mostra o placar do esporte daquele link.
 - Se a fonte for recarregada, ela pede o placar atual para a página de controle.
-- O Chrome pode perguntar se a página pode acessar dispositivos da rede local: permita.
+- Use **🔌 Testar conexão** no painel 📡 OBS: ele confere, passo a passo, a permissão do navegador, se o OBS foi encontrado, se a senha foi aceita e se a fonte do placar respondeu.
+- **Chrome bloqueando:** sites da internet (como o github.io) precisam da permissão **Apps neste dispositivo** / **Rede local** para falar com o OBS. Quando o Chrome perguntar, escolha **Permitir**. Se já tiver bloqueado: ícone à esquerda do endereço › **Configurações do site** › **Apps neste dispositivo** › **Permitir**. Outra opção é abrir a página de controle numa doca do OBS (**Docas › Docas de navegador personalizadas**), que não tem esse bloqueio.
+- **Senha:** se a senha do WebSocket mudar no OBS, copie o link da fonte de novo. Com a senha errada, a fonte mostra um aviso vermelho pequeno no canto.
 - A senha fica salva só no seu navegador e no link da fonte. Não compartilhe o link.
 
 Abas do mesmo placar abertas **no mesmo navegador** também ficam sincronizadas entre si.
