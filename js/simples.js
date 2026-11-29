@@ -131,22 +131,15 @@ function initEventListeners() {
   el.btnCronometro.addEventListener('click', alternarCronometro);
   document.getElementById('btnZerarTempo').addEventListener('click', zerarTempo);
 
-  // Atalhos de teclado (ignorados enquanto digita o nome)
-  document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
-    const atalhos = {
-      q: () => alterarPontos('a', +1),
-      a: () => alterarPontos('a', -1),
-      p: () => alterarPontos('b', +1),
-      l: () => alterarPontos('b', -1),
-      ' ': alternarCronometro,
-    };
-    const acao = atalhos[e.key.toLowerCase()];
-    if (acao) {
-      e.preventDefault();
-      acao();
-    }
-  });
+  // Atalhos de teclado (configuráveis no botão "⌨️ Atalhos")
+  Placar.ligarAtalhos([
+    { id: 'pontoA', rotulo: () => '+1: ' + Placar.nomeNaTela('a'), fn: () => alterarPontos('a', +1) },
+    { id: 'menosA', rotulo: () => '−1: ' + Placar.nomeNaTela('a'), fn: () => alterarPontos('a', -1) },
+    { id: 'pontoB', rotulo: () => '+1: ' + Placar.nomeNaTela('b'), fn: () => alterarPontos('b', +1) },
+    { id: 'menosB', rotulo: () => '−1: ' + Placar.nomeNaTela('b'), fn: () => alterarPontos('b', -1) },
+    { id: 'cronometro', rotulo: 'Iniciar / pausar relógio', fn: alternarCronometro },
+    { id: 'trocar', rotulo: 'Trocar lados', fn: trocarLados },
+  ]);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -386,6 +386,189 @@ const Placar = {
         if (acao) acao(sec.dataset.time, sec);
       });
     });
+
+    // Atalhos de teclado: ponto de cada equipe (a mesma ação do toque), relógio, desfazer, trocar
+    const lista = [];
+    for (const t of ['a', 'b']) {
+      const sec = Placar.secao(t);
+      const acao = sec && acoes[sec.dataset.acaoToque];
+      if (acao) lista.push({ id: 'ponto' + t.toUpperCase(), rotulo: () => 'Ponto: ' + Placar.nomeNaTela(t), fn: () => acao(t, sec) });
+    }
+    if (acoes.cronometro) lista.push({ id: 'cronometro', rotulo: 'Iniciar / pausar relógio', fn: () => acoes.cronometro() });
+    if (acoes.desfazer) lista.push({ id: 'desfazer', rotulo: 'Desfazer', fn: () => acoes.desfazer() });
+    if (acoes.trocar) lista.push({ id: 'trocar', rotulo: 'Trocar lados', fn: () => acoes.trocar() });
+    Placar.ligarAtalhos(lista);
+  },
+
+  nomeNaTela(t) {
+    const input = Placar.secao(t)?.querySelector('.nome');
+    return (input && input.value.trim()) || (t === 'a' ? 'Equipe A' : 'Equipe B');
+  },
+
+  // ---------- Atalhos de teclado (configuráveis, salvos no navegador) ----------
+  // Cada ação pode ter várias teclas. Valem para todos os esportes (mesmos ids).
+
+  CHAVE_ATALHOS: 'placar-atalhos',
+
+  ATALHOS_PADRAO: {
+    pontoA: ['q', 'ArrowLeft'],
+    pontoB: ['p', 'ArrowRight'],
+    menosA: ['a'],
+    menosB: ['l'],
+    cronometro: [' '],
+    desfazer: ['z', 'Backspace'],
+    trocar: [],
+  },
+
+  lerAtalhos() {
+    let salvos = {};
+    try {
+      salvos = JSON.parse(localStorage.getItem(Placar.CHAVE_ATALHOS)) || {};
+    } catch {
+      // inválido: usa o padrão
+    }
+    return { ...Placar.ATALHOS_PADRAO, ...salvos };
+  },
+
+  normalizarTecla(tecla) {
+    return tecla.length === 1 ? tecla.toLowerCase() : tecla;
+  },
+
+  nomeDaTecla(tecla) {
+    const nomes = {
+      ' ': 'Espaço', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
+      Backspace: '⌫ Apagar', Enter: 'Enter', PageUp: 'Page Up', PageDown: 'Page Down',
+      Delete: 'Delete', Home: 'Home', End: 'End', Tab: 'Tab',
+    };
+    return nomes[tecla] || (tecla.length === 1 ? tecla.toUpperCase() : tecla);
+  },
+
+  ligarAtalhos(lista) {
+    if (!lista.length || new URLSearchParams(location.search).has('obs')) return;
+    Placar._listaAtalhos = lista;
+
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+      if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      const tecla = Placar.normalizarTecla(e.key);
+      const atalhos = Placar.lerAtalhos();
+      const item = lista.find(i => (atalhos[i.id] || []).includes(tecla));
+      if (!item) return;
+      e.preventDefault();
+      if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur(); // evita "clicar" o botão focado
+      item.fn();
+    });
+
+    const rodape = document.querySelector('footer');
+    if (!rodape) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-atalhos';
+    btn.textContent = '⌨️ Atalhos';
+    btn.addEventListener('click', () => Placar.abrirPainelAtalhos());
+    rodape.insertBefore(btn, rodape.querySelector('[data-acao="telaCheia"], #btnTelaCheia'));
+  },
+
+  abrirPainelAtalhos() {
+    document.getElementById('painelAtalhos')?.remove();
+    const lista = Placar._listaAtalhos;
+    let atalhos = Placar.lerAtalhos();
+    let esperando = null; // id da ação aguardando uma tecla
+
+    const painel = document.createElement('dialog');
+    painel.id = 'painelAtalhos';
+    painel.className = 'painel-cores';
+    painel.innerHTML = `
+      <div class="painel-conteudo painel-atalhos">
+        <h2>⌨️ Atalhos de teclado</h2>
+        <p class="dica-atalhos">Clique em <b>+ Tecla</b> e aperte a tecla desejada (Esc cancela).
+          Funciona também com passador de slides, que normalmente usa ← → ou Page Up / Page Down.</p>
+        <div class="lista-atalhos"></div>
+        <div class="painel-botoes">
+          <button type="button" data-atalho="padrao">Padrão</button>
+          <button type="button" data-atalho="fechar">Fechar</button>
+        </div>
+      </div>`;
+    const listaEl = painel.querySelector('.lista-atalhos');
+
+    const salvar = () => localStorage.setItem(Placar.CHAVE_ATALHOS, JSON.stringify(atalhos));
+
+    const desenhar = () => {
+      listaEl.innerHTML = '';
+      for (const item of lista) {
+        const linha = document.createElement('div');
+        linha.className = 'linha-atalho';
+        const rotulo = document.createElement('span');
+        rotulo.className = 'rotulo-atalho';
+        rotulo.textContent = typeof item.rotulo === 'function' ? item.rotulo() : item.rotulo;
+        const teclas = document.createElement('span');
+        teclas.className = 'teclas';
+        for (const tecla of atalhos[item.id] || []) {
+          const kbd = document.createElement('button');
+          kbd.type = 'button';
+          kbd.className = 'tecla';
+          kbd.title = 'Remover esta tecla';
+          kbd.textContent = Placar.nomeDaTecla(tecla) + ' ×';
+          kbd.addEventListener('click', () => {
+            atalhos[item.id] = atalhos[item.id].filter(k => k !== tecla);
+            salvar();
+            desenhar();
+          });
+          teclas.appendChild(kbd);
+        }
+        const mais = document.createElement('button');
+        mais.type = 'button';
+        mais.className = 'tecla-nova' + (esperando === item.id ? ' esperando' : '');
+        mais.textContent = esperando === item.id ? 'Aperte uma tecla…' : '+ Tecla';
+        mais.addEventListener('click', () => {
+          esperando = esperando === item.id ? null : item.id;
+          desenhar();
+        });
+        teclas.appendChild(mais);
+        linha.append(rotulo, teclas);
+        listaEl.appendChild(linha);
+      }
+    };
+
+    // Captura a tecla enquanto espera (na página toda: o foco pode sair do painel ao redesenhar)
+    const capturar = e => {
+      if (!esperando) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        esperando = null;
+        desenhar();
+        return;
+      }
+      if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+      const tecla = Placar.normalizarTecla(e.key);
+      // Uma tecla só faz uma coisa: tira das outras ações
+      for (const id of Object.keys(atalhos)) atalhos[id] = (atalhos[id] || []).filter(k => k !== tecla);
+      atalhos[esperando] = [...(atalhos[esperando] || []), tecla];
+      esperando = null;
+      salvar();
+      desenhar();
+    };
+    document.addEventListener('keydown', capturar, true);
+    painel.addEventListener('cancel', e => { if (esperando) e.preventDefault(); });
+
+    painel.querySelector('[data-atalho="padrao"]').addEventListener('click', () => {
+      atalhos = { ...Placar.ATALHOS_PADRAO };
+      localStorage.removeItem(Placar.CHAVE_ATALHOS);
+      esperando = null;
+      desenhar();
+    });
+    painel.querySelector('[data-atalho="fechar"]').addEventListener('click', () => painel.close());
+    painel.addEventListener('click', e => { if (e.target === painel) painel.close(); });
+    painel.addEventListener('close', () => {
+      document.removeEventListener('keydown', capturar, true);
+      painel.remove();
+    });
+
+    document.body.appendChild(painel);
+    desenhar();
+    painel.showModal();
   },
 
   // Mantém abas/janelas do mesmo placar iguais.

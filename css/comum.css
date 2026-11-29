@@ -561,6 +561,78 @@ main.menu {
   text-decoration: underline;
 }
 
+/* ---------- Painel de atalhos ---------- */
+
+.dica-atalhos {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #bbb;
+}
+
+.lista-atalhos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.linha-atalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rotulo-atalho {
+  font-weight: 600;
+}
+
+.teclas {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tecla,
+.tecla-nova {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  color: #fff;
+}
+
+.tecla {
+  background: #2a2a2a;
+  border: 1px solid #555;
+  border-bottom-width: 3px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.tecla:hover {
+  border-color: #e74c3c;
+}
+
+.tecla-nova {
+  background: none;
+  border: 1px dashed #666;
+  color: #aaa;
+}
+
+.tecla-nova.esperando {
+  border-color: var(--destaque);
+  color: var(--destaque);
+}
+
+/* Celular/tablet sem teclado: o botão de atalhos não aparece */
+@media (hover: none) and (pointer: coarse) {
+  footer .btn-atalhos {
+    display: none;
+  }
+}
+
 /* ---------- Painel do OBS ---------- */
 
 .painel-obs ol {
