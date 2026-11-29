@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar · Futebol americano</title>
+  <link rel="stylesheet" href="css/comum.css">
+  <link rel="stylesheet" href="css/futebol-americano.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="voltar">← Esportes</a>
+    <h1>🏈 Futebol americano</h1>
+    <div class="cronometro">
+      <span class="periodo" id="periodo"></span>
+      <span id="tempo">15:00</span>
+      <span class="descida" id="descida"></span>
+      <button class="btn-pequeno" id="btnCronometro" data-acao="cronometro">Iniciar</button>
+      <button class="btn-pequeno" id="btnProximo" data-acao="proximo"></button>
+    </div>
+  </header>
+
+  <div class="status" id="status"></div>
+
+  <div class="painel-descida oculto-compacto" id="painelDescida" aria-label="Descida e distância">
+    <button class="btn-pequeno" data-acao="descida" title="Próxima tentativa (down)">Próxima descida</button>
+    <button class="btn-pequeno" data-acao="primeira" title="Conseguiu as 10 jardas">1ª & 10</button>
+    <span class="grupo-jardas">
+      <button class="btn-pequeno" data-acao="distMenos5" aria-label="Menos 5 jardas">−5</button>
+      <button class="btn-pequeno" data-acao="distMenos" aria-label="Menos 1 jarda">−1</button>
+      <span class="rotulo-jardas">jardas</span>
+      <button class="btn-pequeno" data-acao="distMais" aria-label="Mais 1 jarda">+1</button>
+      <button class="btn-pequeno" data-acao="distMais5" aria-label="Mais 5 jardas">+5</button>
+    </span>
+    <button class="btn-pequeno" id="btnGol" data-acao="gol" title="Menos de 10 jardas para a end zone">& gol</button>
+    <button class="btn-pequeno" data-acao="trocarPosse" title="A bola passa para o adversário">⇄ Troca de posse</button>
+  </div>
+
+  <main class="placar">
+    <section class="time" data-time="a" data-acao-toque="td">
+      <input class="nome" maxlength="20" aria-label="Nome da equipe A">
+      <button class="indicador posse" data-acao="posse" title="Equipe com a bola">🏈<span class="rotulo-posse"> Posse</span></button>
+      <div class="pontos" data-campo="pontos" data-acao="td" title="Toque para marcar touchdown (6)">0</div>
+      <div class="stats">
+        <div class="stat oculto-compacto"><span class="stat-valor" data-campo="tempos">3</span><span class="stat-rotulo">Tempos</span></div>
+      </div>
+      <div class="botoes botoes-jogadas">
+        <button class="btn-texto" data-acao="td">TD +6</button>
+        <button class="btn-texto escuro" data-acao="extra">Extra +1</button>
+        <button class="btn-texto escuro" data-acao="dois">2 pts</button>
+        <button class="btn-texto escuro" data-acao="fg">FG +3</button>
+        <button class="btn-texto escuro" data-acao="safety">Safety +2</button>
+      </div>
+      <div class="botoes">
+        <button class="btn-menos" data-acao="menos1" aria-label="Tirar 1 ponto">−</button>
+        <button class="btn-texto" data-acao="tempo">Tempo</button>
+      </div>
+    </section>
+
+    <div class="divisor">×</div>
+
+    <section class="time" data-time="b" data-acao-toque="td">
+      <input class="nome" maxlength="20" aria-label="Nome da equipe B">
+      <button class="indicador posse" data-acao="posse" title="Equipe com a bola">🏈<span class="rotulo-posse"> Posse</span></button>
+      <div class="pontos" data-campo="pontos" data-acao="td" title="Toque para marcar touchdown (6)">0</div>
+      <div class="stats">
+        <div class="stat oculto-compacto"><span class="stat-valor" data-campo="tempos">3</span><span class="stat-rotulo">Tempos</span></div>
+      </div>
+      <div class="botoes botoes-jogadas">
+        <button class="btn-texto" data-acao="td">TD +6</button>
+        <button class="btn-texto escuro" data-acao="extra">Extra +1</button>
+        <button class="btn-texto escuro" data-acao="dois">2 pts</button>
+        <button class="btn-texto escuro" data-acao="fg">FG +3</button>
+        <button class="btn-texto escuro" data-acao="safety">Safety +2</button>
+      </div>
+      <div class="botoes">
+        <button class="btn-menos" data-acao="menos1" aria-label="Tirar 1 ponto">−</button>
+        <button class="btn-texto" data-acao="tempo">Tempo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button data-acao="desfazer">Desfazer</button>
+    <button data-acao="encerrar">Encerrar jogo</button>
+    <button data-acao="trocar">Trocar lados</button>
+    <button data-acao="novo">Novo jogo</button>
+    <label class="config">
+      <select data-config="quarto" aria-label="Duração do quarto">
+        <option value="15">Quartos de 15 min (NFL)</option>
+        <option value="12">Quartos de 12 min</option>
+        <option value="10">Quartos de 10 min</option>
+      </select>
+    </label>
+    <button data-acao="telaCheia">Tela cheia</button>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/futebol-americano.js"></script>
+</body>
+</html>

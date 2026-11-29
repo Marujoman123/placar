@@ -1,0 +1,74 @@
+/* Estilos só do futebol americano (o resto vem de comum.css) */
+
+/* "2ª & 7" ao lado do relógio */
+.descida {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--destaque);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-right: 0.25rem;
+}
+
+/* Controles de descida e distância */
+.painel-descida {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  padding: 0 1rem 0.75rem;
+}
+
+.painel-descida.sem-posse {
+  opacity: 0.55;
+}
+
+.grupo-jardas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rotulo-jardas {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+  padding: 0 0.2rem;
+}
+
+#btnGol.ativo {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #111;
+}
+
+/* Botões de pontuação: quebram em linhas no celular */
+.botoes-jogadas {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.botoes-jogadas .btn-texto {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.95rem;
+}
+
+/* Depois do touchdown: destaca extra point e 2 pontos */
+.btn-texto.sugerido {
+  outline: 3px solid var(--realce, var(--destaque));
+  outline-offset: 2px;
+}
+
+/* Placar de jogo: descida embaixo do relógio */
+body.compacto .descida {
+  font-size: 14vh;
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* No placar de jogo, a posse é só a bola */
+body.compacto .rotulo-posse {
+  display: none;
+}

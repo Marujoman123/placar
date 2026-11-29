@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar · Beach tennis</title>
+  <link rel="stylesheet" href="css/comum.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="voltar">← Esportes</a>
+    <h1>🏖️ Beach tennis</h1>
+  </header>
+
+  <div class="status" id="status"></div>
+  <div class="parciais" id="parciais"></div>
+
+  <main class="placar">
+    <section class="time" data-time="a" data-acao-toque="ponto">
+      <input class="nome" maxlength="20" aria-label="Nome da dupla A">
+      <button class="indicador saque" data-acao="saque" title="Toque para definir quem saca">Saque</button>
+      <div class="pontos" data-acao="ponto" title="Toque para marcar ponto">0</div>
+      <div class="stats">
+        <div class="stat"><span class="stat-valor" data-campo="games">0</span><span class="stat-rotulo">Games</span></div>
+        <div class="stat stat-sets"><span class="stat-valor" data-campo="sets">0</span><span class="stat-rotulo">Sets</span></div>
+      </div>
+      <div class="botoes">
+        <button class="btn-mais" data-acao="ponto" aria-label="Marcar ponto">+</button>
+      </div>
+    </section>
+
+    <div class="divisor">×</div>
+
+    <section class="time" data-time="b" data-acao-toque="ponto">
+      <input class="nome" maxlength="20" aria-label="Nome da dupla B">
+      <button class="indicador saque" data-acao="saque" title="Toque para definir quem saca">Saque</button>
+      <div class="pontos" data-acao="ponto" title="Toque para marcar ponto">0</div>
+      <div class="stats">
+        <div class="stat"><span class="stat-valor" data-campo="games">0</span><span class="stat-rotulo">Games</span></div>
+        <div class="stat stat-sets"><span class="stat-valor" data-campo="sets">0</span><span class="stat-rotulo">Sets</span></div>
+      </div>
+      <div class="botoes">
+        <button class="btn-mais" data-acao="ponto" aria-label="Marcar ponto">+</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button data-acao="desfazer">Desfazer</button>
+    <button data-acao="trocar">Trocar lados</button>
+    <button data-acao="novo">Novo jogo</button>
+    <label class="config">
+      <select data-config="melhorDe" aria-label="Formato da partida">
+        <option value="3">Melhor de 3 sets</option>
+        <option value="1">Set único</option>
+      </select>
+    </label>
+    <label class="config" id="opcaoMatchTB">
+      <input type="checkbox" data-config="matchTB">
+      3º set: match tie-break de 10
+    </label>
+    <button data-acao="telaCheia">Tela cheia</button>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/beach-tenis.js"></script>
+</body>
+</html>

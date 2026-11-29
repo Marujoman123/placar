@@ -9,8 +9,12 @@ Placares de vários esportes, seguindo as regras oficiais. Feito em HTML, CSS e 
 | `futebol.html` | 2×45 min com acréscimos, prorrogação 2×15, pênaltis, cartões amarelos e vermelhos (IFAB) |
 | `futsal.html` | 2×20 min regressivos, faltas acumuladas (tiro livre direto a partir da 6ª), tempo técnico, prorrogação 2×5 (FIFA) |
 | `basquete.html` | 4×10 min, +1/+2/+3, faltas coletivas com bônus, pedidos de tempo, prorrogação de 5 min, posse alternada (FIBA) |
+| `futebol-americano.html` | 4 quartos de 15 min (ou 12/10), touchdown 6, extra point 1, conversão de 2, field goal 3, safety 2, descida e distância ("2ª & 7", "& gol"), posse, 3 tempos por metade, prorrogação (NFL) |
+| `handebol.html` | 2×30 min (ou 25/20) com relógio progressivo, exclusões de 2 min com contagem regressiva e jogadores em quadra, vermelho, 3 pedidos de tempo (máx. 2 por tempo e 1 nos últimos 5 min), 2 prorrogações de 2×5, tiros de 7 m (IHF) |
 | `volei.html` | Sets de 25, tie-break de 15, 2 de vantagem, saque, 2 tempos por set, melhor de 3 ou 5 (FIVB) |
+| `futevolei.html` | Ponto por rally, set de 18 com 2 de vantagem, set único ou melhor de 3 com desempate até 15; sets de 12, 15 ou 21 e vantagem opcional para regulamentos de torneio (CBFv) |
 | `tenis.html` | 0-15-30-40, iguais/vantagem, games, sets, tie-break (e super tie-break opcional), ordem de saque (ITF) |
+| `beach-tenis.html` | Duplas, sem vantagem (ponto decisivo em 40-40), sets de 6 com tie-break de 7 em 6-6, set único ou melhor de 3 com match tie-break de 10 no 3º set, saque e troca de lado (ITF) |
 | `tenis-de-mesa.html` | Sets de 11, saque a cada 2 pontos (a cada 1 em 10-10), melhor de 3, 5 ou 7 (ITTF) |
 | `badminton.html` | Games de 21 (limite 30), melhor de 3, lado do saque, intervalo aos 11 (BWF) |
 | `pickleball.html` | Side-out (só quem saca pontua), chamada de 3 números nas duplas, 1º/2º sacador, início em 0-0-2, posições e lado do saque, games de 11/15/21, troca de lado no meio do game decisivo (USA Pickleball) |
