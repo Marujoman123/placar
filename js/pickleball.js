@@ -187,7 +187,7 @@ function desfazer() {
   atualizar();
 }
 
-// Novo jogo mantendo nomes de equipes, jogadores e configurações
+// Recomeça mantendo nomes de equipes, jogadores e configurações (o "Novo jogo" já voltou os nomes ao padrão)
 function reiniciar() {
   const jogadores = { a: estado.times.a.jogadores, b: estado.times.b.jogadores };
   historico.limpar();
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     posicoes: trocarPosicoes,
     desfazer,
     trocar: () => alterar(() => Placar.trocarLados(estado, ['sacando', 'primeiroSaqueDoGame'])),
-    novo: () => { if (confirm('Começar um novo jogo?')) reiniciar(); },
+    novo: () => { if (Placar.confirmarNovo(estado, PADRAO, 'Começar um novo jogo?')) reiniciar(); },
     telaCheia: Placar.telaCheia,
   });
   render();

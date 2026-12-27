@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar · Truco</title>
+  <link rel="stylesheet" href="css/comum.css">
+  <link rel="stylesheet" href="css/truco.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="voltar">← Esportes</a>
+    <h1>🃏 Truco</h1>
+  </header>
+
+  <div class="status" id="status"></div>
+  <div class="parciais" id="parciais"></div>
+
+  <main class="placar">
+    <section class="time" data-time="a" data-acao-toque="ganhou">
+      <input class="nome" maxlength="20" aria-label="Nome da dupla A">
+      <span class="indicador esperando">Truco!</span>
+      <div class="pontos" data-campo="pontos" title="Toque quando a dupla ganhar a mão">0</div>
+      <div class="tentos oculto-compacto" aria-hidden="true"></div>
+      <div class="stats">
+        <div class="stat stat-partidas"><span class="stat-valor" data-campo="partidas">0</span><span class="stat-rotulo">Partidas</span></div>
+      </div>
+      <div class="botoes">
+        <button class="btn-texto" data-acao="ganhou">Ganhou</button>
+        <button class="btn-texto btn-amarelo" data-acao="pedir">Truco!</button>
+        <button class="btn-texto" data-acao="aceitar">Aceitar</button>
+        <button class="btn-texto escuro" data-acao="correr">Correr</button>
+      </div>
+      <div class="botoes extras">
+        <button class="btn-texto escuro" data-acao="extra" data-valor="1">Não quis +1</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="2">Envido +2</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="3">Real +3</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="3">Flor +3</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="falta">Falta envido</button>
+      </div>
+      <div class="botoes ajustes">
+        <button class="btn-texto escuro" data-acao="menos" aria-label="Tirar 1 tento">−1</button>
+        <button class="btn-texto escuro" data-acao="mais" aria-label="Somar 1 tento">+1</button>
+      </div>
+    </section>
+
+    <div class="divisor">×</div>
+
+    <section class="time" data-time="b" data-acao-toque="ganhou">
+      <input class="nome" maxlength="20" aria-label="Nome da dupla B">
+      <span class="indicador esperando">Truco!</span>
+      <div class="pontos" data-campo="pontos" title="Toque quando a dupla ganhar a mão">0</div>
+      <div class="tentos oculto-compacto" aria-hidden="true"></div>
+      <div class="stats">
+        <div class="stat stat-partidas"><span class="stat-valor" data-campo="partidas">0</span><span class="stat-rotulo">Partidas</span></div>
+      </div>
+      <div class="botoes">
+        <button class="btn-texto" data-acao="ganhou">Ganhou</button>
+        <button class="btn-texto btn-amarelo" data-acao="pedir">Truco!</button>
+        <button class="btn-texto" data-acao="aceitar">Aceitar</button>
+        <button class="btn-texto escuro" data-acao="correr">Correr</button>
+      </div>
+      <div class="botoes extras">
+        <button class="btn-texto escuro" data-acao="extra" data-valor="1">Não quis +1</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="2">Envido +2</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="3">Real +3</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="3">Flor +3</button>
+        <button class="btn-texto escuro" data-acao="extra" data-valor="falta">Falta envido</button>
+      </div>
+      <div class="botoes ajustes">
+        <button class="btn-texto escuro" data-acao="menos" aria-label="Tirar 1 tento">−1</button>
+        <button class="btn-texto escuro" data-acao="mais" aria-label="Somar 1 tento">+1</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button data-acao="desfazer">Desfazer</button>
+    <button data-acao="trocar">Trocar lados</button>
+    <button data-acao="novo">Novo jogo</button>
+    <label class="config">
+      <select data-config="variante" aria-label="Tipo de truco">
+        <option value="1">Truco paulista (12)</option>
+        <option value="2">Truco mineiro (12)</option>
+        <option value="3">Truco gaúcho (24)</option>
+      </select>
+    </label>
+    <label class="config">
+      <select data-config="melhorDe" aria-label="Formato do jogo">
+        <option value="1">1 partida</option>
+        <option value="3">Melhor de 3 partidas</option>
+        <option value="5">Melhor de 5 partidas</option>
+      </select>
+    </label>
+    <button data-acao="telaCheia">Tela cheia</button>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/truco.js"></script>
+</body>
+</html>

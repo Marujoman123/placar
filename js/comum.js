@@ -40,6 +40,21 @@ const Placar = {
     Object.assign(estado, novo);
   },
 
+  // "Novo jogo": pede confirmação e volta nomes (equipes e jogadores) e cores ao padrão.
+  // O placar é zerado em seguida por quem chama; o formato do jogo (config) é mantido.
+  confirmarNovo(estado, padrao, pergunta) {
+    if (!confirm(`${pergunta}
+O placar, os nomes e as cores voltam ao padrão.`)) return false;
+    document.activeElement?.blur?.(); // campo em edição também precisa mostrar o nome padrão
+    for (const t of ['a', 'b']) {
+      const { nome, jogadores } = structuredClone(padrao.times[t]);
+      estado.times[t].nome = nome;
+      if (jogadores) estado.times[t].jogadores = jogadores;
+      delete estado.times[t].cor;
+    }
+    return true;
+  },
+
   // Volta ao estado inicial mantendo nomes, cores das equipes e configurações
   reiniciar(estado, padrao) {
     const anteriores = { a: estado.times.a, b: estado.times.b };

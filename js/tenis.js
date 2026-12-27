@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saque: definirSaque,
     desfazer,
     trocar: () => alterar(() => Placar.trocarLados(estado, ['saque', 'saqueInicioTB'])),
-    novo: () => { if (confirm('Começar uma nova partida?')) reiniciar(); },
+    novo: () => { if (Placar.confirmarNovo(estado, PADRAO, 'Começar uma nova partida?')) reiniciar(); },
     telaCheia: Placar.telaCheia,
   });
   render();

@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     encerrar: encerrarJogo,
     desfazer,
     trocar: () => alterar(() => Placar.trocarLados(estado, ['posse', 'conversao'])),
-    novo: () => { if (confirm('Começar um novo jogo?')) reiniciar(); },
+    novo: () => { if (Placar.confirmarNovo(estado, PADRAO, 'Começar um novo jogo?')) reiniciar(); },
     telaCheia: Placar.telaCheia,
   });
   render();

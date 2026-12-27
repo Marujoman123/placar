@@ -1,0 +1,51 @@
+/* Estilos só do truco (o resto vem de comum.css) */
+
+/* Marcador: um tracinho por tento, 12 por linha */
+.tentos {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.3rem;
+  width: 100%;
+  max-width: 18rem;
+}
+
+.tento {
+  height: 1.1rem;
+  border-radius: 0.2rem;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.tento.feito {
+  background: var(--realce, var(--destaque));
+}
+
+/* Só aparece enquanto o pedido da dupla espera resposta */
+.esperando {
+  cursor: default;
+}
+
+.esperando:not(.ativo) {
+  visibility: hidden;
+}
+
+body:not(.compacto) .pontos {
+  font-size: clamp(3rem, min(16vw, 22vh), 11rem);
+}
+
+.extras .btn-texto,
+.ajustes .btn-texto {
+  font-size: 0.9rem;
+  padding: 0.5rem 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .time {
+    gap: 0.6rem;
+    padding: 1rem 0.75rem;
+  }
+}
+
+/* Reserva o lugar dos botões: o número não pula quando eles somem */
+.time > .botoes:not(.extras):not(.ajustes) {
+  min-height: 2.75rem;
+}

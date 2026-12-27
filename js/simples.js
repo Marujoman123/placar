@@ -2,6 +2,8 @@
 
 const CHAVE_STORAGE = 'placar_estado';
 
+const PADRAO = { a: 0, b: 0, nomeA: 'Time A', nomeB: 'Time B', segundos: 0 };
+
 const estado = carregarEstado();
 let intervaloCronometro = null;
 
@@ -15,7 +17,7 @@ const el = {
 };
 
 function carregarEstado() {
-  const padrao = { a: 0, b: 0, nomeA: 'Time A', nomeB: 'Time B', segundos: 0 };
+  const padrao = { ...PADRAO };
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE_STORAGE));
     return { ...padrao, ...salvo };
@@ -68,6 +70,15 @@ function zerarPlacar() {
   if (!confirm('Zerar o placar?')) return;
   estado.a = 0;
   estado.b = 0;
+  salvarEstado();
+  render();
+}
+
+// Volta tudo ao padrão: pontos, nomes, cores e relógio
+function novoJogo() {
+  if (!confirm('Começar um novo jogo?\nO placar, os nomes, as cores e o relógio voltam ao padrão.')) return;
+  if (intervaloCronometro) alternarCronometro();
+  Placar.substituirEstado(estado, { ...PADRAO });
   salvarEstado();
   render();
 }
@@ -126,6 +137,7 @@ function initEventListeners() {
   el.nomeB.addEventListener('input', () => { estado.nomeB = el.nomeB.value; salvarEstado(); });
 
   document.getElementById('btnTrocar').addEventListener('click', trocarLados);
+  document.getElementById('btnNovo').addEventListener('click', novoJogo);
   document.getElementById('btnZerar').addEventListener('click', zerarPlacar);
   document.getElementById('btnTelaCheia').addEventListener('click', alternarTelaCheia);
   el.btnCronometro.addEventListener('click', alternarCronometro);

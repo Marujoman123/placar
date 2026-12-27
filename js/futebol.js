@@ -107,7 +107,7 @@ function desfazer() {
 }
 
 function novoJogo() {
-  if (!confirm('Começar um novo jogo?')) return;
+  if (!Placar.confirmarNovo(estado, PADRAO, 'Começar um novo jogo?')) return;
   cronometro.pausar();
   historico.limpar();
   Placar.reiniciar(estado, PADRAO);

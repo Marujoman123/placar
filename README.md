@@ -19,6 +19,7 @@ Placares de vários esportes, seguindo as regras oficiais. Feito em HTML, CSS e 
 | `badminton.html` | Games de 21 (limite 30), melhor de 3, lado do saque, intervalo aos 11 (BWF) |
 | `pickleball.html` | Side-out (só quem saca pontua), chamada de 3 números nas duplas, 1º/2º sacador, início em 0-0-2, posições e lado do saque, games de 11/15/21, troca de lado no meio do game decisivo (USA Pickleball) |
 | `relogio-xadrez.html` | Relógio de xadrez e damas (FIDE art. 6): tela dividida em dois botões, quem joga com as pretas inicia o relógio das brancas, incremento Fischer, Bronstein, atraso simples ou tempo fixo por lance, queda de bandeira, tela sempre acesa |
+| `truco.html` | Marcador de tentos: paulista (1-3-6-9-12), mineiro (2-4-8-10-12) e gaúcho (24 tentos, envido e flor), aceitar/correr/aumentar, mão de onze/dez, mão de ferro, 1 partida ou melhor de 3/5 |
 | `simples.html` | Contador livre com cronômetro |
 
 Todos têm **Desfazer**, **Trocar lados**, **Novo jogo**, **Tela cheia** e avisos automáticos (fim de set, troca de lado, bônus etc.). O placar fica salvo no navegador.

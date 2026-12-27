@@ -172,7 +172,7 @@ function reiniciar() {
 }
 
 function novoJogo() {
-  if (!confirm('Começar um novo jogo?')) return;
+  if (!Placar.confirmarNovo(estado, PADRAO, 'Começar um novo jogo?')) return;
   reiniciar();
 }
 
